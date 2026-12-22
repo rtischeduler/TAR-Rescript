@@ -1,548 +1,445 @@
 local DataStoreService = game:GetService("DataStoreService")
 local Players = game:GetService("Players")
 local MarketplaceService = game:GetService("MarketplaceService")
-local GamePassService = game:GetService("GamePassService")
+local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local playerDataStore = DataStoreService:GetDataStore("PlayerData_v2")
+local STORE_NAME = "PlayerData_v2"
+local AUTO_SAVE_INTERVAL = 120
+local LOCK_TIMEOUT = 420
+local RETRIES = 4
+local MAX_COINS = 2000000000
+local BONUS_REFUND = 5000
 
 local PREMIUM_GAMEPASS_ID = 1840007978
 local DOUBLE_VOTE_GAMEPASS_ID = 1841474099
 local SECOND_SLOT_GAMEPASS_ID = 980631670
 
-local GAME_EVENT = game.Workspace.Game.Signals.Event
-local GAME_FEVENT = game.Workspace.Game.Signals.FEvent
-local SERVER_EVENT = game.Workspace.Server:FindFirstChild("Event") 
+local COIN_PRODUCTS = {
+	[92234070] = 500,
+	[92234170] = 2000,
+	[92234237] = 6250,
+	[92234283] = 13000,
+	[92234344] = 27000,
+	[92234377] = 55000,
+}
 
+local EQUIP_KEYS = {
+	"Equipped_Effect",
+	"Equipped_Accessory",
+	"Equipped_Accessory2",
+	"Equipped_Accessory3",
+	"Equipped_Accessory4",
+	"Equipped_Accessory5",
+	"Equipped_Upgrade",
+	"Equipped_Upgrade2",
+}
 
-local AUTO_SAVE_INTERVAL = 120
-local lastSaveTime = {}
-local dailyBonusCooldowns = {}
+local ITEM_TAGS = {
+	Effects = "2",
+	Accessories = "1",
+	Upgrades = "3",
+}
 
-
-
-
-local function getDefaultData()
-	return {
-		Coins = 0,
-		Survivals = 0,
-		LastDailyBonus = 0,
-		Effects = {},       
-		Accessories = {},   
-		Upgrades = {},      
-		Equipped_Effect = "",
-		Equipped_Accessory = "",
-		Equipped_Accessory2 = "",
-		Equipped_Accessory3 = "",
-		Equipped_Accessory4 = "",
-		Equipped_Accessory5 = "",
-		Equipped_Upgrade = "",
-		Equipped_Upgrade2 = "",
-		HasSecondSlot = false,
-	}
+local storeOk, store = pcall(function()
+	return DataStoreService:GetDataStore(STORE_NAME)
+end)
+if not storeOk then
+	warn("[Data] DataStore unavailable:", store)
+	store = nil
 end
 
+local sessions = {}
+local jobId = game.JobId ~= "" and game.JobId or "studio"
+local shuttingDown = false
 
-
-
-local function loadPlayerData(userId)
-	local success, data = pcall(function()
-		return playerDataStore:GetAsync("Player_" .. userId)
-	end)
-	if success and data then
-		
-		local default = getDefaultData()
-		for key, value in pairs(default) do
-			if data[key] == nil then
-				data[key] = value
-			end
+local function retry(action)
+	local lastError
+	for attempt = 1, RETRIES do
+		local ok, result = pcall(action)
+		if ok then
+			return true, result
 		end
-		
-		if data.Survivals == 0 and data.Wins and data.Wins > 0 then
-			data.Survivals = data.Wins
+		lastError = result
+		if attempt < RETRIES then
+			task.wait(attempt * 2)
 		end
-		return data
 	end
-	return getDefaultData()
+	return false, lastError
 end
 
+local function toCount(value)
+	if type(value) ~= "number" or value ~= value then
+		return 0
+	end
+	return math.clamp(math.floor(value), 0, MAX_COINS)
+end
 
-
-
-local function savePlayerData(player)
-	if not player or not player.Parent then return end
-
-	local leaderstats = player:FindFirstChild("leaderstats")
-	local inventory = player:FindFirstChild("Inventory")
-	if not leaderstats or not inventory then return end
-
-	local data = {
-		Coins = (leaderstats:FindFirstChild("Coins") and leaderstats.Coins.Value) or 0,
-		Survivals = (leaderstats:FindFirstChild("Survivals") and leaderstats.Survivals.Value) or 0,
-		LastDailyBonus = dailyBonusCooldowns[player.UserId] or 0,
-		Effects = {},
-		Accessories = {},
-		Upgrades = {},
-		Equipped_Effect = (inventory:FindFirstChild("Equipped_Effect") and inventory.Equipped_Effect.Value) or "",
-		Equipped_Accessory = (inventory:FindFirstChild("Equipped_Accessory") and inventory.Equipped_Accessory.Value) or "",
-		Equipped_Accessory2 = (inventory:FindFirstChild("Equipped_Accessory2") and inventory.Equipped_Accessory2.Value) or "",
-		Equipped_Accessory3 = (inventory:FindFirstChild("Equipped_Accessory3") and inventory.Equipped_Accessory3.Value) or "",
-		Equipped_Accessory4 = (inventory:FindFirstChild("Equipped_Accessory4") and inventory.Equipped_Accessory4.Value) or "",
-		Equipped_Accessory5 = (inventory:FindFirstChild("Equipped_Accessory5") and inventory.Equipped_Accessory5.Value) or "",
-		Equipped_Upgrade = (inventory:FindFirstChild("Equipped_Upgrade") and inventory.Equipped_Upgrade.Value) or "",
-		Equipped_Upgrade2 = (inventory:FindFirstChild("Equipped_Upgrade2") and inventory.Equipped_Upgrade2.Value) or "",
-		HasSecondSlot = (inventory:FindFirstChild("HasSecondSlot") and inventory.HasSecondSlot.Value) or false,
-	}
-
-	
-	local effectsFolder = inventory:FindFirstChild("Effects")
-	if effectsFolder then
-		for _, item in ipairs(effectsFolder:GetChildren()) do
-			if item:IsA("ValueBase") then
-				table.insert(data.Effects, item.Value)
+local function toIdList(value)
+	local list, seen = {}, {}
+	if type(value) == "table" then
+		for _, id in value do
+			if type(id) == "number" and not seen[id] then
+				seen[id] = true
+				table.insert(list, id)
 			end
 		end
 	end
-
-	local accessoriesFolder = inventory:FindFirstChild("Accessories")
-	if accessoriesFolder then
-		for _, item in ipairs(accessoriesFolder:GetChildren()) do
-			if item:IsA("ValueBase") then
-				table.insert(data.Accessories, item.Value)
-			end
-		end
-	end
-
-	local upgradesFolder = inventory:FindFirstChild("Upgrades")
-	if upgradesFolder then
-		for _, item in ipairs(upgradesFolder:GetChildren()) do
-			if item:IsA("ValueBase") then
-				table.insert(data.Upgrades, item.Value)
-			end
-		end
-	end
-
-	local success, err = pcall(function()
-		playerDataStore:SetAsync("Player_" .. player.UserId, data)
-	end)
-	if success then
-		lastSaveTime[player.UserId] = tick()
-	else
-		warn("[DataStore] Failed to save data for", player.Name, err)
-	end
+	return list
 end
 
-
-
-
-local function createPlayerInstances(player, data)
-	
-	local leaderstats = Instance.new("Folder")
-	leaderstats.Name = "leaderstats"
-	leaderstats.Parent = player
-
-	local coins = Instance.new("IntValue")
-	coins.Name = "Coins"
-	coins.Value = data.Coins
-	coins.Parent = leaderstats
-
-	local survivals = Instance.new("IntValue")
-	survivals.Name = "Survivals"
-	survivals.Value = data.Survivals
-	survivals.Parent = leaderstats
-
-	
-	local inventory = Instance.new("Folder")
-	inventory.Name = "Inventory"
-	inventory.Parent = player
-
-	
-	local effectsFolder = Instance.new("Folder")
-	effectsFolder.Name = "Effects"
-	effectsFolder.Parent = inventory
-
-	for _, effectId in ipairs(data.Effects) do
-		local item = Instance.new("NumberValue")
-		item.Name = "2" 
-		item.Value = effectId
-		item.Parent = effectsFolder
+local function normalize(raw)
+	local data = type(raw) == "table" and raw or {}
+	data.Coins = toCount(data.Coins)
+	data.Survivals = toCount(data.Survivals)
+	if data.Survivals == 0 then
+		data.Survivals = toCount(data.Wins)
 	end
-
-	
-	local accessoriesFolder = Instance.new("Folder")
-	accessoriesFolder.Name = "Accessories"
-	accessoriesFolder.Parent = inventory
-
-	for _, accessoryId in ipairs(data.Accessories) do
-		local item = Instance.new("NumberValue")
-		item.Name = "1" 
-		item.Value = accessoryId
-		item.Parent = accessoriesFolder
+	data.LastDailyBonus = toCount(data.LastDailyBonus)
+	data.Effects = toIdList(data.Effects)
+	data.Accessories = toIdList(data.Accessories)
+	data.Upgrades = toIdList(data.Upgrades)
+	for _, key in EQUIP_KEYS do
+		if type(data[key]) ~= "string" then
+			data[key] = ""
+		end
 	end
-
-	
-	local upgradesFolder = Instance.new("Folder")
-	upgradesFolder.Name = "Upgrades"
-	upgradesFolder.Parent = inventory
-
-	for _, upgradeId in ipairs(data.Upgrades) do
-		local item = Instance.new("NumberValue")
-		item.Name = "3" 
-		item.Value = upgradeId
-		item.Parent = upgradesFolder
-	end
-
-	
-	local equippedEffect = Instance.new("StringValue")
-	equippedEffect.Name = "Equipped_Effect"
-	equippedEffect.Value = data.Equipped_Effect
-	equippedEffect.Parent = inventory
-
-	local equippedAccessory = Instance.new("StringValue")
-	equippedAccessory.Name = "Equipped_Accessory"
-	equippedAccessory.Value = data.Equipped_Accessory
-	equippedAccessory.Parent = inventory
-
-	local equippedAccessory2 = Instance.new("StringValue")
-	equippedAccessory2.Name = "Equipped_Accessory2"
-	equippedAccessory2.Value = data.Equipped_Accessory2
-	equippedAccessory2.Parent = inventory
-
-	local equippedAccessory3 = Instance.new("StringValue")
-	equippedAccessory3.Name = "Equipped_Accessory3"
-	equippedAccessory3.Value = data.Equipped_Accessory3
-	equippedAccessory3.Parent = inventory
-
-	local equippedAccessory4 = Instance.new("StringValue")
-	equippedAccessory4.Name = "Equipped_Accessory4"
-	equippedAccessory4.Value = data.Equipped_Accessory4
-	equippedAccessory4.Parent = inventory
-
-	local equippedAccessory5 = Instance.new("StringValue")
-	equippedAccessory5.Name = "Equipped_Accessory5"
-	equippedAccessory5.Value = data.Equipped_Accessory5
-	equippedAccessory5.Parent = inventory
-
-	local equippedUpgrade = Instance.new("StringValue")
-	equippedUpgrade.Name = "Equipped_Upgrade"
-	equippedUpgrade.Value = data.Equipped_Upgrade
-	equippedUpgrade.Parent = inventory
-
-	local equippedUpgrade2 = Instance.new("StringValue")
-	equippedUpgrade2.Name = "Equipped_Upgrade2"
-	equippedUpgrade2.Value = data.Equipped_Upgrade2
-	equippedUpgrade2.Parent = inventory
-
-	local hasSecondSlot = Instance.new("BoolValue")
-	hasSecondSlot.Name = "HasSecondSlot"
-	hasSecondSlot.Value = data.HasSecondSlot
-	hasSecondSlot.Parent = inventory
-
-	
-	local survived = Instance.new("BoolValue")
-	survived.Name = "survived"
-	survived.Value = false
-	survived.Parent = player
-
-	
-	local isVIP = Instance.new("BoolValue")
-	isVIP.Name = "isVIP"
-	isVIP.Value = false
-	isVIP.Parent = player
-
-	
-	local success, hasPremium = pcall(function()
-		return MarketplaceService:UserOwnsGamePassAsync(player.UserId, PREMIUM_GAMEPASS_ID)
-	end)
-	if success and hasPremium then
-		isVIP.Value = true
-	end
-
-	
-	local hasDoubleVote = Instance.new("BoolValue")
-	hasDoubleVote.Name = "hasDoubleVote"
-	hasDoubleVote.Value = false
-	hasDoubleVote.Parent = player
-
-	
-	local dvSuccess, hasDV = pcall(function()
-		return MarketplaceService:UserOwnsGamePassAsync(player.UserId, DOUBLE_VOTE_GAMEPASS_ID)
-	end)
-	if dvSuccess and hasDV then
-		hasDoubleVote.Value = true
-	end
-
-	
-	local slotSuccess, hasSlot = pcall(function()
-		return MarketplaceService:UserOwnsGamePassAsync(player.UserId, SECOND_SLOT_GAMEPASS_ID)
-	end)
-	if slotSuccess and hasSlot then
-		hasSecondSlot.Value = true
-	end
-
-	
-	local playerEvents = Instance.new("Folder")
-	playerEvents.Name = "PlayerEvents"
-	playerEvents.Parent = player
-
-	local clientFolder = Instance.new("Folder")
-	clientFolder.Name = "Client"
-	clientFolder.Parent = playerEvents
-
-	local inSession = Instance.new("BoolValue")
-	inSession.Name = "InSession"
-	inSession.Value = false
-	inSession.Parent = clientFolder
-
-	
-	local function onCharacterAdded(character)
-		local inLobby = Instance.new("BoolValue")
-		inLobby.Name = "InLobby"
-		inLobby.Value = true
-		inLobby.Parent = character
-	end
-
-	if player.Character then
-		onCharacterAdded(player.Character)
-	end
-	player.CharacterAdded:Connect(onCharacterAdded)
+	data.HasSecondSlot = data.HasSecondSlot == true
+	data.Receipts = type(data.Receipts) == "table" and data.Receipts or {}
+	return data
 end
 
-
-
-
-local function getItemName(category, itemId)
-	local dbFolder = game.ReplicatedStorage.Database:FindFirstChild(category)
-	if not dbFolder then return nil end
-	for _, item in ipairs(dbFolder:GetChildren()) do
-		if item.Value == itemId then
-			return item.Name
+local function loadData(userId)
+	if not store then
+		return nil
+	end
+	local key = "Player_" .. userId
+	for attempt = 1, 6 do
+		local locked = false
+		local ok, result = retry(function()
+			return store:UpdateAsync(key, function(old)
+				locked = false
+				local session = type(old) == "table" and old.Session
+				if session and session.Job ~= jobId and os.time() - session.Time < LOCK_TIMEOUT and attempt < 6 then
+					locked = true
+					return nil
+				end
+				local data = normalize(old)
+				data.Session = { Job = jobId, Time = os.time() }
+				return data
+			end)
+		end)
+		if not ok then
+			warn("[Data] Load failed for", userId, result)
+			return nil
 		end
+		if not locked then
+			return normalize(result)
+		end
+		task.wait(5)
 	end
 	return nil
 end
 
-
-
-
-local function playerOwnsItem(player, category, itemId)
+local function collect(player, session, release)
+	local data = session.data
+	local leaderstats = player:FindFirstChild("leaderstats")
 	local inventory = player:FindFirstChild("Inventory")
-	if not inventory then return false end
-	local folder = inventory:FindFirstChild(category)
-	if not folder then return false end
-	for _, item in ipairs(folder:GetChildren()) do
-		if item:IsA("ValueBase") and item.Value == itemId then
-			return true
-		end
+	if not leaderstats or not inventory then
+		return data
 	end
-	return false
+	data.Coins = toCount(leaderstats.Coins.Value)
+	data.Survivals = toCount(leaderstats.Survivals.Value)
+	local queued = player:FindFirstChild("QueuedBonus")
+	if release and queued and queued.Value ~= "" then
+		data.Coins = toCount(data.Coins + BONUS_REFUND)
+		queued.Value = ""
+		leaderstats.Coins.Value = data.Coins
+	end
+	for category in ITEM_TAGS do
+		local ids = {}
+		for _, item in inventory[category]:GetChildren() do
+			table.insert(ids, item.Value)
+		end
+		data[category] = toIdList(ids)
+	end
+	for _, key in EQUIP_KEYS do
+		data[key] = inventory[key].Value
+	end
+	data.HasSecondSlot = inventory.HasSecondSlot.Value
+	return data
 end
 
-
-
-
-
-
-
-GAME_EVENT.OnServerEvent:Connect(function(player, ...)
-	local args = {...}
-	local action = args[1]
-
-	if action == "ChangeLobbyLight" then
-		return
+local function save(player, release)
+	local session = sessions[player]
+	if not session or not session.ready or not store then
+		return false
 	end
-
-	
-	
-	
-end)
-
-
-
-
-GAME_FEVENT.OnServerInvoke = function(player, action, ...)
-	local args = {...}
-
-	if action == "PremiumCheck" then
-		local success, hasPass = pcall(function()
-			return MarketplaceService:UserOwnsGamePassAsync(player.UserId, PREMIUM_GAMEPASS_ID)
-		end)
-		return success and hasPass or false
-
-	elseif action == "PlayerPremiumCheck" then
-		
-		local targetPlayer = args[1]
-		if typeof(targetPlayer) ~= "Instance" or not targetPlayer:IsA("Player") then
-			return false
-		end
-		local success, hasPass = pcall(function()
-			return MarketplaceService:UserOwnsGamePassAsync(targetPlayer.UserId, PREMIUM_GAMEPASS_ID)
-		end)
-		return success and hasPass or false
-
-	elseif action == "TwoSlotUpgrade" then
-		
-		local inventory = player:FindFirstChild("Inventory")
-		if not inventory then return false end
-
-		local hasSecondSlot = inventory:FindFirstChild("HasSecondSlot")
-		if hasSecondSlot and hasSecondSlot.Value then
-			return true
-		end
-
-		
-		local success, hasPass = pcall(function()
-			return MarketplaceService:UserOwnsGamePassAsync(player.UserId, SECOND_SLOT_GAMEPASS_ID)
-		end)
-		if success and hasPass then
-			if hasSecondSlot then
-				hasSecondSlot.Value = true
+	while session.saving do
+		task.wait()
+	end
+	if session.released then
+		return true
+	end
+	session.saving = true
+	local data = collect(player, session, release)
+	local stolen = false
+	local ok, result = retry(function()
+		return store:UpdateAsync("Player_" .. player.UserId, function(old)
+			stolen = false
+			local lock = type(old) == "table" and old.Session
+			if lock and lock.Job ~= jobId then
+				stolen = true
+				return nil
 			end
-			return true
-		end
+			local copy = table.clone(data)
+			copy.Session = (not release) and { Job = jobId, Time = os.time() } or nil
+			return copy
+		end)
+	end)
+	session.saving = false
+	if not ok then
+		warn("[Data] Save failed for", player.Name, result)
+		return false
+	end
+	if stolen then
+		warn("[Data] Another server owns the data of", player.Name)
+		return false
+	end
+	if release then
+		session.released = true
+	end
+	return true
+end
 
+local function newValue(className, name, value, parent)
+	local object = Instance.new(className)
+	object.Name = name
+	object.Value = value
+	object.Parent = parent
+	return object
+end
+
+local function newFolder(name, parent)
+	local folder = Instance.new("Folder")
+	folder.Name = name
+	folder.Parent = parent
+	return folder
+end
+
+local function ownsPass(userId, passId)
+	local ok, result = pcall(MarketplaceService.UserOwnsGamePassAsync, MarketplaceService, userId, passId)
+	return ok and result == true
+end
+
+local function createInstances(player, data)
+	local isVIP = newValue("BoolValue", "isVIP", ownsPass(player.UserId, PREMIUM_GAMEPASS_ID), nil)
+	local doubleVote = newValue("BoolValue", "hasDoubleVote", ownsPass(player.UserId, DOUBLE_VOTE_GAMEPASS_ID), nil)
+	local secondSlot = data.HasSecondSlot or ownsPass(player.UserId, SECOND_SLOT_GAMEPASS_ID)
+	if not player.Parent then
 		return false
 	end
 
-	return nil
-end
-
-
-
-
-if SERVER_EVENT then
-	SERVER_EVENT.OnServerEvent:Connect(function(player, action, ...)
-		local args = {...}
-		if action == "AddPoints" then
-			local amount = args[1]
-			if typeof(amount) ~= "number" then return end
-			local leaderstats = player:FindFirstChild("leaderstats")
-			if not leaderstats then return end
-			local coins = leaderstats:FindFirstChild("Coins")
-			if coins then
-				coins.Value = coins.Value + amount
-			end
-		elseif action == "ClaimDailyBonus" then
-			local now = os.time()
-			local lastClaim = dailyBonusCooldowns[player.UserId] or 0
-			if now - lastClaim >= 86400 then 
-				local leaderstats = player:FindFirstChild("leaderstats")
-				if leaderstats then
-					local coins = leaderstats:FindFirstChild("Coins")
-					local isVIP = player:FindFirstChild("isVIP")
-					local rewardAmount = 200
-					if isVIP and isVIP.Value then
-						rewardAmount = 400
-					end
-					if coins then
-						coins.Value = coins.Value + rewardAmount
-					end
-					dailyBonusCooldowns[player.UserId] = now
-				end
-			end
+	local inventory = Instance.new("Folder")
+	inventory.Name = "Inventory"
+	for category, tag in ITEM_TAGS do
+		local folder = newFolder(category, inventory)
+		for _, id in data[category] do
+			newValue("NumberValue", tag, id, folder)
 		end
-	end)
+	end
+	for _, key in EQUIP_KEYS do
+		newValue("StringValue", key, data[key], inventory)
+	end
+	newValue("BoolValue", "HasSecondSlot", secondSlot, inventory)
+
+	local playerEvents = newFolder("PlayerEvents", player)
+	local client = newFolder("Client", playerEvents)
+	newValue("BoolValue", "InSession", false, client)
+
+	newValue("BoolValue", "survived", false, player)
+	isVIP.Parent = player
+	doubleVote.Parent = player
+
+	local leaderstats = Instance.new("Folder")
+	leaderstats.Name = "leaderstats"
+	newValue("IntValue", "Coins", data.Coins, leaderstats)
+	newValue("IntValue", "Survivals", data.Survivals, leaderstats)
+	leaderstats.Parent = player
+	inventory.Parent = player
+	return true
 end
 
-
-
+local function markLobby(character)
+	if character:FindFirstChild("InLobby") then
+		return
+	end
+	newValue("BoolValue", "InLobby", true, character)
+end
 
 local function onPlayerAdded(player)
-	local data = loadPlayerData(player.UserId)
-	createPlayerInstances(player, data)
-	lastSaveTime[player.UserId] = tick()
-	dailyBonusCooldowns[player.UserId] = data.LastDailyBonus or 0
+	if sessions[player] then
+		return
+	end
+	local session = { ready = false }
+	sessions[player] = session
+	player.CharacterAdded:Connect(markLobby)
+	if player.Character then
+		markLobby(player.Character)
+	end
 
-	
-	local now = os.time()
-	if now - (data.LastDailyBonus or 0) >= 86400 then
+	local data = loadData(player.UserId)
+	local loaded = data ~= nil
+	if not loaded then
+		if not RunService:IsStudio() then
+			player:Kick("Your data could not be loaded. Please rejoin.")
+			return
+		end
+		warn("[Data] Using temporary data in Studio")
+		data = normalize(nil)
+	end
+	session.data = data
+	if not createInstances(player, data) then
+		if loaded then
+			pcall(function()
+				store:UpdateAsync("Player_" .. player.UserId, function(old)
+					if type(old) == "table" and old.Session and old.Session.Job == jobId then
+						old.Session = nil
+						return old
+					end
+					return nil
+				end)
+			end)
+		end
+		sessions[player] = nil
+		return
+	end
+	session.ready = loaded
+
+	if os.time() - data.LastDailyBonus >= 86400 then
 		task.delay(5, function()
-			if not player.Parent then return end
-			local isVIP = player:FindFirstChild("isVIP")
-			local vipStatus = isVIP and isVIP.Value or false
-			game.ReplicatedStorage.GetClient:FireClient(player, "Reward", vipStatus)
+			local remote = ReplicatedStorage:FindFirstChild("GetClient")
+			if player.Parent and remote then
+				remote:FireClient(player, "Reward", player.isVIP.Value)
+			end
 		end)
 	end
 end
 
-
-
-
 local function onPlayerRemoving(player)
-	savePlayerData(player)
-	lastSaveTime[player.UserId] = nil
-	dailyBonusCooldowns[player.UserId] = nil
+	save(player, true)
+	sessions[player] = nil
 end
 
-
-
-
-task.spawn(function()
-	while task.wait(AUTO_SAVE_INTERVAL) do
-		for _, player in ipairs(Players:GetPlayers()) do
-			if lastSaveTime[player.UserId] and tick() - lastSaveTime[player.UserId] >= AUTO_SAVE_INTERVAL then
-				savePlayerData(player)
-			end
+MarketplaceService.ProcessReceipt = function(receipt)
+	local notYet = Enum.ProductPurchaseDecision.NotProcessedYet
+	local amount = COIN_PRODUCTS[receipt.ProductId]
+	local player = Players:GetPlayerByUserId(receipt.PlayerId)
+	local session = player and sessions[player]
+	if not amount or not session or not session.ready then
+		return notYet
+	end
+	local receipts = session.data.Receipts
+	if not table.find(receipts, receipt.PurchaseId) then
+		table.insert(receipts, receipt.PurchaseId)
+		while #receipts > 50 do
+			table.remove(receipts, 1)
+		end
+		player.leaderstats.Coins.Value += amount
+		local remote = ReplicatedStorage:FindFirstChild("GetClient")
+		if remote then
+			remote:FireClient(player, "PurchasedMoney", amount)
 		end
 	end
-end)
+	if save(player, false) then
+		return Enum.ProductPurchaseDecision.PurchaseGranted
+	end
+	return notYet
+end
 
-
-
-
-game:BindToClose(function()
-	for _, player in ipairs(Players:GetPlayers()) do
-		savePlayerData(player)
+MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player, passId, purchased)
+	if not purchased then
+		return
+	end
+	if passId == PREMIUM_GAMEPASS_ID and player:FindFirstChild("isVIP") then
+		player.isVIP.Value = true
+	elseif passId == DOUBLE_VOTE_GAMEPASS_ID and player:FindFirstChild("hasDoubleVote") then
+		player.hasDoubleVote.Value = true
+	elseif passId == SECOND_SLOT_GAMEPASS_ID and player:FindFirstChild("Inventory") then
+		player.Inventory.HasSecondSlot.Value = true
 	end
 end)
 
+workspace.Game.Signals.FEvent.OnServerInvoke = function(player, action, target)
+	if action == "PremiumCheck" then
+		return ownsPass(player.UserId, PREMIUM_GAMEPASS_ID)
+	elseif action == "PlayerPremiumCheck" then
+		if typeof(target) ~= "Instance" or not target:IsA("Player") then
+			return false
+		end
+		local vip = target:FindFirstChild("isVIP")
+		return vip ~= nil and vip.Value
+	elseif action == "TwoSlotUpgrade" then
+		local inventory = player:FindFirstChild("Inventory")
+		if not inventory then
+			return false
+		end
+		if not inventory.HasSecondSlot.Value then
+			if ownsPass(player.UserId, SECOND_SLOT_GAMEPASS_ID) then
+				inventory.HasSecondSlot.Value = true
+			else
+				MarketplaceService:PromptGamePassPurchase(player, SECOND_SLOT_GAMEPASS_ID)
+			end
+		end
+		return inventory.HasSecondSlot.Value
+	end
+	return nil
+end
 
+workspace.Server.Event.OnServerEvent:Connect(function(player, action)
+	if action ~= "ClaimDailyBonus" then
+		return
+	end
+	local session = sessions[player]
+	local leaderstats = player:FindFirstChild("leaderstats")
+	if not session or not session.data or not leaderstats then
+		return
+	end
+	local now = os.time()
+	if now - session.data.LastDailyBonus < 86400 then
+		return
+	end
+	session.data.LastDailyBonus = now
+	leaderstats.Coins.Value += player.isVIP.Value and 400 or 200
+	save(player, false)
+end)
 
+game:BindToClose(function()
+	shuttingDown = true
+	local remaining = 0
+	for player in sessions do
+		remaining += 1
+		task.spawn(function()
+			save(player, true)
+			remaining -= 1
+		end)
+	end
+	local deadline = os.clock() + 25
+	while remaining > 0 and os.clock() < deadline do
+		task.wait(0.1)
+	end
+end)
 
 Players.PlayerAdded:Connect(onPlayerAdded)
 Players.PlayerRemoving:Connect(onPlayerRemoving)
-
-
-for _, player in ipairs(Players:GetPlayers()) do
+for _, player in Players:GetPlayers() do
 	task.spawn(onPlayerAdded, player)
 end
 
-
-
-
-
-local COIN_PRODUCTS = {
-	[92234070] = 500,     
-	[92234170] = 2000,    
-	[92234237] = 6250,    
-	[92234283] = 13000,   
-	[92234344] = 27000,   
-	[92234377] = 55000,   
-}
-
-MarketplaceService.ProcessReceipt = function(receiptInfo)
-	local userId = receiptInfo.PlayerId
-	local productId = receiptInfo.ProductId
-
-	local player = Players:GetPlayerByUserId(userId)
-	if not player then
-		return Enum.ProductPurchaseDecision.NotProcessedYet
+while not shuttingDown do
+	task.wait(AUTO_SAVE_INTERVAL)
+	for player in sessions do
+		task.spawn(save, player, false)
+		task.wait(1)
 	end
-
-	local leaderstats = player:FindFirstChild("leaderstats")
-	if not leaderstats then
-		return Enum.ProductPurchaseDecision.NotProcessedYet
-	end
-
-	local coins = leaderstats:FindFirstChild("Coins")
-	if not coins then
-		return Enum.ProductPurchaseDecision.NotProcessedYet
-	end
-
-	local coinAmount = COIN_PRODUCTS[productId]
-	if coinAmount then
-		coins.Value = coins.Value + coinAmount
-		return Enum.ProductPurchaseDecision.PurchaseGranted
-	end
-
-	return Enum.ProductPurchaseDecision.NotProcessedYet
 end

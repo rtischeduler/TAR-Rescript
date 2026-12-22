@@ -1,507 +1,327 @@
-local GAME_EVENT = game.Workspace.Game.Signals.Event
-local GAME_FEVENT = game.Workspace.Game.Signals.FEvent
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local MarketplaceService = game:GetService("MarketplaceService")
 
+local GAME_EVENT = workspace.Game.Signals.Event
+local database = ReplicatedStorage.Database
+local PREMIUM_GAMEPASS_ID = 1840007978
 
+local PRICES = {
+	Accessories = {
+		["Bloxy Cola"] = 300,
+		["Teddy Bear"] = 300,
+		["Ice Cream"] = 300,
+		["Pizza"] = 300,
+		["Taco"] = 300,
+		["Chocolate Milk"] = 300,
+		["Space Sandwich"] = 300,
+		["Blue Fidget Spinner"] = 400,
+		["Red Fidget Spinner"] = 400,
+		["Lightblox Jar"] = 500,
+		["Cheeseburger"] = 700,
+		["Moneybag"] = 700,
+		["IHateTornadoesSign"] = 800,
+		["Goblet"] = 800,
+	},
+	Effects = {
+		["Fire"] = 600,
+		["Money"] = 1500,
+		["Blue Fire"] = 700,
+		["Purple Fire"] = 700,
+		["Green Fire"] = 700,
+		["Sparkles"] = 700,
+		["ROBLOX Logo"] = 800,
+		["Warning Sign"] = 800,
+		["Skulls"] = 800,
+		["Bees"] = 900,
+		["Duckies"] = 900,
+		["Rainbows"] = 900,
+		["USA Flags"] = 1000,
+		["Tix"] = 1000,
+		["Electricity"] = 1000,
+		["MLG"] = 250,
+		["Snowmen"] = 1000,
+	},
+	Upgrades = {
+		["Super Jump"] = 3500,
+		["Speed Demon"] = 4500,
+		["Thick Skinned"] = 1000,
+		["Anti-Creature"] = 1000,
+		["Strong Bones"] = 1500,
+	},
+}
 
+local PREMIUM_ITEMS = {
+	["Cheeseburger"] = true,
+	["Moneybag"] = true,
+	["IHateTornadoesSign"] = true,
+	["Goblet"] = true,
+	["MLG"] = true,
+}
 
-local function equipPlayerAssets(player)
-	local character = player.Character
-	if not character then return end
+local BONUSES = {
+	[101] = "Flood",
+	[102] = "Hurricane",
+	[103] = "Meteors",
+	[104] = "Zombie Invasion",
+	[105] = "Atomic Bomb",
+}
+local BONUS_PRICE = 5000
 
-	local inventory = player:FindFirstChild("Inventory")
-	if not inventory then return end
+local SLOT_CATEGORY = {
+	Equipped_Effect = "Effects",
+	Equipped_Accessory = "Accessories",
+	Equipped_Accessory2 = "Accessories",
+	Equipped_Accessory3 = "Accessories",
+	Equipped_Accessory4 = "Accessories",
+	Equipped_Accessory5 = "Accessories",
+	Equipped_Upgrade = "Upgrades",
+	Equipped_Upgrade2 = "Upgrades",
+}
 
-	local backpack = player:FindFirstChild("Backpack")
+local UNEQUIP_SLOTS = {
+	Effect = "Equipped_Effect",
+	Accessory = "Equipped_Accessory",
+	Accessory2 = "Equipped_Accessory2",
+	Accessory3 = "Equipped_Accessory3",
+	Accessory4 = "Equipped_Accessory4",
+	Accessory5 = "Equipped_Accessory5",
+	Upgrade = "Equipped_Upgrade",
+	Upgrade2 = "Equipped_Upgrade2",
+}
 
-	
-	local accessoriesFolder = game.ReplicatedStorage:FindFirstChild("Accessories")
-	if accessoriesFolder then
-		for i = 1, 5 do
-			local slotName = i == 1 and "Equipped_Accessory" or ("Equipped_Accessory" .. i)
-			local equipped = inventory:FindFirstChild(slotName)
-			if equipped and equipped.Value ~= "" then
-				local toolName = equipped.Value
-				
-				local alreadyExists = false
-				if backpack then
-					for _, item in ipairs(backpack:GetChildren()) do
-						if item:IsA("Tool") and item.Name == toolName then
-							alreadyExists = true
-							break
-						end
-					end
-				end
-				if not alreadyExists then
-					for _, item in ipairs(character:GetChildren()) do
-						if item:IsA("Tool") and item.Name == toolName then
-							alreadyExists = true
-							break
-						end
-					end
-				end
-				if not alreadyExists then
-					local toolTemplate = accessoriesFolder:FindFirstChild(toolName)
-					if toolTemplate then
-						local tool = toolTemplate:Clone()
-						tool.Parent = backpack
-					end
-				end
+local EQUIP_TYPES = {
+	Effect = "Equipped_Effect",
+	Accessory = "Equipped_Accessory",
+	Upgrade = "Equipped_Upgrade",
+}
+
+local granted = setmetatable({}, { __mode = "k" })
+
+local function findEntry(category, id)
+	local folder = database:FindFirstChild(category)
+	if folder then
+		for _, entry in folder:GetChildren() do
+			if entry.Value == id then
+				return entry
 			end
 		end
 	end
-
-	
-	local effectsFolder = game.ReplicatedStorage:FindFirstChild("Effects")
-	if effectsFolder then
-		local equippedEffect = inventory:FindFirstChild("Equipped_Effect")
-		if equippedEffect and equippedEffect.Value ~= "" then
-			local effectName = equippedEffect.Value
-			local upperTorso = character:FindFirstChild("UpperTorso")
-			if upperTorso then
-				
-				local alreadyExists = false
-				for _, child in ipairs(upperTorso:GetChildren()) do
-					if child.Name == effectName then
-						alreadyExists = true
-						break
-					end
-				end
-				if not alreadyExists then
-					local effectTemplate = effectsFolder:FindFirstChild(effectName)
-					if effectTemplate then
-						local effect = effectTemplate:Clone()
-						effect.Parent = upperTorso
-					end
-				end
-			end
-		end
-	end
-
-	
-	local function applyUpgrade(upgradeName)
-		if upgradeName == "" then return end
-		local humanoid = character:FindFirstChildOfClass("Humanoid")
-		if not humanoid then return end
-
-		if upgradeName == "Super Jump" then
-			humanoid.JumpPower = 80
-		elseif upgradeName == "Speed Demon" then
-			humanoid.WalkSpeed = 32
-		elseif upgradeName == "Thick Skinned" then
-			humanoid.MaxHealth = 200
-			humanoid.Health = 200
-		elseif upgradeName == "Strong Bones" then
-			humanoid.MaxHealth = 150
-			humanoid.Health = 150
-		elseif upgradeName == "Anti-Creature" then
-			
-			local tag = Instance.new("BoolValue")
-			tag.Name = "AntiCreature"
-			tag.Value = true
-			tag.Parent = character
-		end
-	end
-
-	local equippedUpgrade = inventory:FindFirstChild("Equipped_Upgrade")
-	if equippedUpgrade then
-		applyUpgrade(equippedUpgrade.Value)
-	end
-	local equippedUpgrade2 = inventory:FindFirstChild("Equipped_Upgrade2")
-	if equippedUpgrade2 then
-		applyUpgrade(equippedUpgrade2.Value)
-	end
+	return nil
 end
 
+local function ownsId(inventory, category, id)
+	for _, item in inventory[category]:GetChildren() do
+		if item.Value == id then
+			return true
+		end
+	end
+	return false
+end
 
+local function ownsName(inventory, category, name)
+	local folder = database:FindFirstChild(category)
+	local entry = folder and folder:FindFirstChild(name)
+	return entry ~= nil and ownsId(inventory, category, entry.Value)
+end
 
+local function isPremium(player)
+	local vip = player:FindFirstChild("isVIP")
+	if vip and vip.Value then
+		return true
+	end
+	local ok, result = pcall(MarketplaceService.UserOwnsGamePassAsync, MarketplaceService, player.UserId, PREMIUM_GAMEPASS_ID)
+	return ok and result == true
+end
 
-local function unequipPlayerAssets(player)
+local function removeAssets(player)
+	local items = granted[player]
+	if items then
+		for _, item in items do
+			item:Destroy()
+		end
+		granted[player] = nil
+	end
 	local character = player.Character
-	if not character then return end
-
-	local inventory = player:FindFirstChild("Inventory")
-	if not inventory then return end
-
-	
-	local backpack = player:FindFirstChild("Backpack")
-	local accessoriesFolder = game.ReplicatedStorage:FindFirstChild("Accessories")
-	if accessoriesFolder then
-		for i = 1, 5 do
-			local slotName = i == 1 and "Equipped_Accessory" or ("Equipped_Accessory" .. i)
-			local equipped = inventory:FindFirstChild(slotName)
-			if equipped and equipped.Value ~= "" then
-				local toolName = equipped.Value
-				
-				if backpack then
-					for _, item in ipairs(backpack:GetChildren()) do
-						if item:IsA("Tool") and item.Name == toolName then
-							item.Parent = nil
-							break
-						end
-					end
-				end
-				
-				for _, item in ipairs(character:GetChildren()) do
-					if item:IsA("Tool") and item.Name == toolName then
-						item.Parent = nil
-						break
-					end
-				end
-			end
-		end
-	end
-
-	
-	local upperTorso = character:FindFirstChild("UpperTorso")
-	if upperTorso then
-		local effectsFolder = game.ReplicatedStorage:FindFirstChild("Effects")
-		if effectsFolder then
-			for _, effect in ipairs(upperTorso:GetChildren()) do
-				if effectsFolder:FindFirstChild(effect.Name) then
-					effect.Parent = nil
-				end
-			end
-		end
-	end
-
-	
-	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	if humanoid then
 		humanoid.WalkSpeed = 16
+		humanoid.UseJumpPower = true
 		humanoid.JumpPower = 50
 		humanoid.MaxHealth = 100
 		humanoid.Health = math.min(humanoid.Health, 100)
 	end
+end
 
-	
-	local antiCreature = character:FindFirstChild("AntiCreature")
-	if antiCreature then
-		antiCreature.Parent = nil
+local function equipAssets(player)
+	local character = player.Character
+	local inventory = player:FindFirstChild("Inventory")
+	local backpack = player:FindFirstChildOfClass("Backpack")
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if not inventory or not backpack or not humanoid then
+		return
+	end
+	removeAssets(player)
+	local items = {}
+	granted[player] = items
+
+	local added = {}
+	for slot, category in SLOT_CATEGORY do
+		local name = inventory[slot].Value
+		if name == "" or added[name] or not ownsName(inventory, category, name) then
+			continue
+		end
+		if slot == "Equipped_Upgrade2" and not inventory.HasSecondSlot.Value then
+			continue
+		end
+		added[name] = true
+		if category == "Accessories" then
+			local template = ReplicatedStorage.Accessories:FindFirstChild(name)
+			if template then
+				local tool = template:Clone()
+				tool.Parent = backpack
+				table.insert(items, tool)
+			end
+		elseif category == "Effects" then
+			local template = ReplicatedStorage.Effects:FindFirstChild(name)
+			local torso = character:FindFirstChild("UpperTorso") or character:FindFirstChild("Torso")
+			if template and torso then
+				local effect = template:Clone()
+				effect.Parent = torso
+				table.insert(items, effect)
+			end
+		elseif name == "Super Jump" then
+			humanoid.UseJumpPower = true
+			humanoid.JumpPower = 80
+		elseif name == "Speed Demon" then
+			humanoid.WalkSpeed = 32
+		elseif name == "Thick Skinned" or name == "Strong Bones" then
+			local health = name == "Thick Skinned" and 200 or 150
+			humanoid.MaxHealth = math.max(humanoid.MaxHealth, health)
+			humanoid.Health = humanoid.MaxHealth
+		elseif name == "Anti-Creature" then
+			local tag = Instance.new("BoolValue")
+			tag.Name = "AntiCreature"
+			tag.Value = true
+			tag.Parent = character
+			table.insert(items, tag)
+		end
 	end
 end
 
-
-
-
-GAME_EVENT.OnServerEvent:Connect(function(player, ...)
-	local args = {...}
-	local action = args[1]
-
-	if action == "EquipAndTeleport" then
-		
-		if player.Character then
-			local inLobby = player.Character:FindFirstChild("InLobby")
-			if inLobby and inLobby:IsA("ValueBase") then
-				inLobby.Value = false
-			end
-		end
-
-	elseif action == "LoadPerk" then
-		
-		local perkName = args[2]
-		if typeof(perkName) ~= "string" then return end
-
-		local inventory = player:FindFirstChild("Inventory")
-		if not inventory then return end
-
-		local upgradesFolder = inventory:FindFirstChild("Upgrades")
-		if not upgradesFolder then return end
-
-		
-		local dbFolder = game.ReplicatedStorage.Database:FindFirstChild("Upgrades")
-		if dbFolder then
-			local dbItem = dbFolder:FindFirstChild(perkName)
-			if dbItem then
-				local owned = false
-				for _, item in ipairs(upgradesFolder:GetChildren()) do
-					if item:IsA("ValueBase") and item.Value == dbItem.Value then
-						owned = true
-						break
-					end
-				end
-				if not owned then return end
-			end
-		end
-
-		
-		local character = player.Character
-		if character then
-			local humanoid = character:FindFirstChildOfClass("Humanoid")
-			if humanoid then
-				if perkName == "Super Jump" then
-					humanoid.JumpPower = 80
-				elseif perkName == "Speed Demon" then
-					humanoid.WalkSpeed = 32
-				elseif perkName == "Thick Skinned" then
-					humanoid.MaxHealth = 200
-					humanoid.Health = 200
-				elseif perkName == "Strong Bones" then
-					humanoid.MaxHealth = 150
-					humanoid.Health = 150
-				elseif perkName == "Anti-Creature" then
-					local tag = character:FindFirstChild("AntiCreature")
-					if not tag then
-						tag = Instance.new("BoolValue")
-						tag.Name = "AntiCreature"
-						tag.Value = true
-						tag.Parent = character
-					end
-				end
-			end
-		end
-
-	elseif action == "ExitLobby" then
-		if player.Character then
-			local inLobby = player.Character:FindFirstChild("InLobby")
-			if inLobby and inLobby:IsA("ValueBase") then
-				inLobby.Value = false
-			end
-		end
-
-	elseif action == "BuyItem" then
-		
-		local category = args[2]
-		local tierId = args[3]
-		local itemId = args[4]
-		local cost = args[5]
-
-		if typeof(category) ~= "string" or typeof(itemId) ~= "number" or typeof(cost) ~= "number" then
-			return
-		end
-
-		local leaderstats = player:FindFirstChild("leaderstats")
-		local inventory = player:FindFirstChild("Inventory")
-		if not leaderstats or not inventory then return end
-
-		local coins = leaderstats:FindFirstChild("Coins")
-		if not coins then return end
-
-		
-		local BONUS_IDS = {
-			[101] = "Flood",
-			[102] = "Hurricane",
-			[103] = "Meteors",
-			[104] = "Zombie Invasion",
-			[105] = "Atomic Bomb",
-		}
-		local bonusName = BONUS_IDS[itemId]
-		if bonusName then
-			if coins.Value + cost < 0 then return end
-
-			if bonusName == "Zombie Invasion" then
-				local isVIP = player:FindFirstChild("isVIP")
-				local hasPremium = isVIP and isVIP.Value
-				if not hasPremium then
-					local MarketplaceService = game:GetService("MarketplaceService")
-					local success, ownsPass = pcall(function()
-						return MarketplaceService:UserOwnsGamePassAsync(player.UserId, 1840007978)
-					end)
-					hasPremium = success and ownsPass
-				end
-				if not hasPremium then return end
-			end
-
-			coins.Value = coins.Value + cost
-
-			local queued = player:FindFirstChild("QueuedBonus")
-			if not queued then
-				queued = Instance.new("StringValue")
-				queued.Name = "QueuedBonus"
-				queued.Parent = player
-			end
-			queued.Value = bonusName
-			return
-		end
-
-		if coins.Value + cost < 0 then return end
-
-		
-		local alreadyOwned = false
-		local folder = inventory:FindFirstChild(category)
-		if folder then
-			for _, item in ipairs(folder:GetChildren()) do
-				if item:IsA("ValueBase") and item.Value == itemId then
-					alreadyOwned = true
-					break
-				end
-			end
-		end
-
-		if alreadyOwned then return end
-
-		
-		coins.Value = coins.Value + cost
-
-		
-		if folder then
-			local item = Instance.new("NumberValue")
-			if category == "Effects" then
-				item.Name = "2"
-			elseif category == "Accessories" then
-				item.Name = "1"
-			elseif category == "Upgrades" then
-				item.Name = "3"
-			else
-				item.Name = "0"
-			end
-			item.Value = itemId
-			item.Parent = folder
-		end
-
-		
-		
-
-
-	elseif action == "EquipAsset" then
-		local assetType = args[2]
-		local assetName = args[3]
-
-		if typeof(assetType) ~= "string" or typeof(assetName) ~= "string" then return end
-
-		local inventory = player:FindFirstChild("Inventory")
-		if not inventory then return end
-
-		if assetType == "Effect" then
-			local equipped = inventory:FindFirstChild("Equipped_Effect")
-			if equipped then
-				equipped.Value = assetName
-			end
-		elseif assetType == "Accessory" then
-			local equipped = inventory:FindFirstChild("Equipped_Accessory")
-			if equipped then
-				equipped.Value = assetName
-			end
-		elseif assetType == "Upgrade" then
-			local equipped = inventory:FindFirstChild("Equipped_Upgrade")
-			if equipped then
-				equipped.Value = assetName
-			end
-		end
-
-	elseif action == "EquipAssetSlot" then
-		
-		
-		local slotName = args[2]
-		local assetName = args[3]
-
-		if typeof(slotName) ~= "string" or typeof(assetName) ~= "string" then return end
-
-		local inventory = player:FindFirstChild("Inventory")
-		if not inventory then return end
-
-		local validSlots = {
-			Equipped_Accessory = true,
-			Equipped_Accessory2 = true,
-			Equipped_Accessory3 = true,
-			Equipped_Accessory4 = true,
-			Equipped_Accessory5 = true,
-			Equipped_Effect = true,
-			Equipped_Upgrade = true,
-			Equipped_Upgrade2 = true,
-		}
-
-		if validSlots[slotName] then
-			local sv = inventory:FindFirstChild(slotName)
-			if sv then
-				sv.Value = assetName
-			end
-		end
-
-	elseif action == "UnEquipAsset" then
-		local slotType = args[2]
-
-		if typeof(slotType) ~= "string" then return end
-
-		local inventory = player:FindFirstChild("Inventory")
-		if not inventory then return end
-
-		if slotType == "Effect" then
-			local equipped = inventory:FindFirstChild("Equipped_Effect")
-			if equipped then equipped.Value = "" end
-		elseif slotType == "Accessory" then
-			local equipped = inventory:FindFirstChild("Equipped_Accessory")
-			if equipped then equipped.Value = "" end
-		elseif slotType == "Accessory2" then
-			local equipped = inventory:FindFirstChild("Equipped_Accessory2")
-			if equipped then equipped.Value = "" end
-		elseif slotType == "Accessory3" then
-			local equipped = inventory:FindFirstChild("Equipped_Accessory3")
-			if equipped then equipped.Value = "" end
-		elseif slotType == "Accessory4" then
-			local equipped = inventory:FindFirstChild("Equipped_Accessory4")
-			if equipped then equipped.Value = "" end
-		elseif slotType == "Accessory5" then
-			local equipped = inventory:FindFirstChild("Equipped_Accessory5")
-			if equipped then equipped.Value = "" end
-		elseif slotType == "Upgrade" then
-			local equipped = inventory:FindFirstChild("Equipped_Upgrade")
-			if equipped then equipped.Value = "" end
-		elseif slotType == "Upgrade2" then
-			local equipped = inventory:FindFirstChild("Equipped_Upgrade2")
-			if equipped then equipped.Value = "" end
-		end
-
-	elseif action == "AddPoints" then
-		local amount = args[2]
-		if typeof(amount) ~= "number" then return end
-
-		local leaderstats = player:FindFirstChild("leaderstats")
-		if not leaderstats then return end
-
-		local coins = leaderstats:FindFirstChild("Coins")
-		if coins then
-			coins.Value = coins.Value + amount
-		end
-
-	elseif action == "ResetCharacter" then
-		if player.Character then
-			local humanoid = player.Character:FindFirstChildOfClass("Humanoid")
-			if humanoid then
-				humanoid.Health = 0
-			end
-		end
-
-	elseif action == "ChangeLobbyLight" then
+local function setSlot(inventory, slot, name)
+	local category = SLOT_CATEGORY[slot]
+	if not category or not ownsName(inventory, category, name) then
 		return
+	end
+	if slot == "Equipped_Upgrade2" and not inventory.HasSecondSlot.Value then
+		slot = "Equipped_Upgrade"
+	end
+	for other, otherCategory in SLOT_CATEGORY do
+		if other ~= slot and otherCategory == category and inventory[other].Value == name then
+			inventory[other].Value = ""
+		end
+	end
+	inventory[slot].Value = name
+end
+
+local function buy(player, inventory, coins, category, id)
+	local bonus = BONUSES[id]
+	if bonus then
+		if bonus == "Zombie Invasion" and not isPremium(player) then
+			return
+		end
+		local queued = player:FindFirstChild("QueuedBonus")
+		if coins.Value < BONUS_PRICE or (queued and queued.Value ~= "") then
+			return
+		end
+		if not queued then
+			queued = Instance.new("StringValue")
+			queued.Name = "QueuedBonus"
+			queued.Parent = player
+		end
+		coins.Value -= BONUS_PRICE
+		queued.Value = bonus
+		return
+	end
+
+	local prices = PRICES[category]
+	local entry = prices and findEntry(category, id)
+	local price = entry and prices[entry.Name]
+	if not price then
+		return
+	end
+	if PREMIUM_ITEMS[entry.Name] and not isPremium(player) then
+		return
+	end
+	if coins.Value < price or ownsId(inventory, category, id) then
+		return
+	end
+	coins.Value -= price
+	local item = Instance.new("NumberValue")
+	item.Name = category == "Effects" and "2" or category == "Accessories" and "1" or "3"
+	item.Value = id
+	item.Parent = inventory[category]
+end
+
+GAME_EVENT.OnServerEvent:Connect(function(player, action, first, second)
+	local inventory = player:FindFirstChild("Inventory")
+	local leaderstats = player:FindFirstChild("leaderstats")
+	if not inventory or not leaderstats then
+		return
+	end
+
+	if action == "BuyItem" then
+		if type(first) == "string" and type(second) == "number" then
+			buy(player, inventory, leaderstats.Coins, first, second)
+		end
+	elseif action == "EquipAsset" then
+		local slot = type(first) == "string" and EQUIP_TYPES[first]
+		if slot and type(second) == "string" then
+			setSlot(inventory, slot, second)
+		end
+	elseif action == "EquipAssetSlot" then
+		if type(first) == "string" and type(second) == "string" then
+			setSlot(inventory, first, second)
+		end
+	elseif action == "UnEquipAsset" then
+		local slot = type(first) == "string" and UNEQUIP_SLOTS[first]
+		if slot then
+			inventory[slot].Value = ""
+		end
+	elseif action == "ResetCharacter" then
+		local character = player.Character
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		if humanoid then
+			humanoid.Health = 0
+		end
 	end
 end)
 
-
-
-
-local function setupCharacterTracking(player, character)
-	
-	local inLobby = character:FindFirstChild("InLobby")
+local function trackCharacter(player, character)
+	granted[player] = nil
+	local inLobby = character:WaitForChild("InLobby", 30)
 	if not inLobby then
-		inLobby = character:WaitForChild("InLobby", 5)
+		return
 	end
-	if not inLobby then return end
-
-	
-	if inLobby.Value == false then
-		equipPlayerAssets(player)
-	end
-
-	
-	inLobby.Changed:Connect(function(newValue)
-		if newValue == false then
-			equipPlayerAssets(player)
+	inLobby.Changed:Connect(function(value)
+		if value then
+			removeAssets(player)
 		else
-			unequipPlayerAssets(player)
+			equipAssets(player)
 		end
 	end)
+	if not inLobby.Value then
+		equipAssets(player)
+	end
 end
 
 local function trackPlayer(player)
 	player.CharacterAdded:Connect(function(character)
-		task.wait(0.5) 
-		setupCharacterTracking(player, character)
+		trackCharacter(player, character)
 	end)
-
-	
 	if player.Character then
-		task.spawn(setupCharacterTracking, player, player.Character)
+		task.spawn(trackCharacter, player, player.Character)
 	end
 end
 
