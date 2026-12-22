@@ -1,4 +1,88 @@
-000059604645</X>
+                        <SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+                                            <token name="EasingDirection">1</token>
+                                            <token name="EasingStyle">0</token>
+                                            <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+                                            <bool name="DefinesCapabilities">false</bool>
+                                            <BinaryString name="SerializedOverrides">
+                                            </BinaryString>
+                                            <int64 name="SourceAssetId">-1</int64>
+                                            <BinaryString name="Tags"></BinaryString>
+                                            <UniqueId name="UniqueId">0000000000000000000000000000cb48</UniqueId>
+                                            <float name="Weight">1</float>
+                                          </Properties>
+                                        </Item>
+                                      </Item>
+                                    </Item>
+                                  </Item>
+                                </Item>
+                                <Item class="Pose" referent="78220">
+                                  <Properties>
+                                    <string name="Name">Teeth2</string>
+                                    <BinaryString name="AttributesSerialize"></BinaryString>
+                                    <CoordinateFrame name="CFrame">
+                                      <X>0.00000011920929</X>
+                                      <Y>0.000000014901161</Y>
+                                      <Z>0.000000007450581</Z>
+                                      <R00>1</R00>
+                                      <R01>0</R01>
+                                      <R02>0</R02>
+                                      <R10>0</R10>
+                                      <R11>1</R11>
+                                      <R12>0</R12>
+                                      <R20>0</R20>
+                                      <R21>0</R21>
+                                      <R22>1</R22>
+                                    </CoordinateFrame>
+                                    <SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+                                    <token name="EasingDirection">1</token>
+                                    <token name="EasingStyle">0</token>
+                                    <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+                                    <bool name="DefinesCapabilities">false</bool>
+                                    <BinaryString name="SerializedOverrides">
+                                    </BinaryString>
+                                    <int64 name="SourceAssetId">-1</int64>
+                                    <BinaryString name="Tags"></BinaryString>
+                                    <UniqueId name="UniqueId">0000000000000000000000000000cb49</UniqueId>
+                                    <float name="Weight">1</float>
+                                  </Properties>
+                                </Item>
+                                <Item class="Pose" referent="78221">
+                                  <Properties>
+                                    <string name="Name">JF2</string>
+                                    <BinaryString name="AttributesSerialize"></BinaryString>
+                                    <CoordinateFrame name="CFrame">
+                                      <X>0</X>
+                                      <Y>0</Y>
+                                      <Z>0.00000011920929</Z>
+                                      <R00>1</R00>
+                                      <R01>0</R01>
+                                      <R02>0</R02>
+                                      <R10>0</R10>
+                                      <R11>1</R11>
+                                      <R12>0</R12>
+                                      <R20>0</R20>
+                                      <R21>0</R21>
+                                      <R22>1</R22>
+                                    </CoordinateFrame>
+                                    <SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+                                    <token name="EasingDirection">1</token>
+                                    <token name="EasingStyle">0</token>
+                                    <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+                                    <bool name="DefinesCapabilities">false</bool>
+                                    <BinaryString name="SerializedOverrides">
+                                    </BinaryString>
+                                    <int64 name="SourceAssetId">-1</int64>
+                                    <BinaryString name="Tags"></BinaryString>
+                                    <UniqueId name="UniqueId">0000000000000000000000000000cb4a</UniqueId>
+                                    <float name="Weight">1</float>
+                                  </Properties>
+                                </Item>
+                                <Item class="Pose" referent="78222">
+                                  <Properties>
+                                    <string name="Name">JF1</string>
+                                    <BinaryString name="AttributesSerialize"></BinaryString>
+                                    <CoordinateFrame name="CFrame">
+                                      <X>-0.000000059604645</X>
                                       <Y>-0.00000017881393</Y>
                                       <Z>-0.00000011920929</Z>
                                       <R00>1</R00>
@@ -4057,6 +4141,7 @@
                     <Z>0</Z>
                   </Vector3>
                   <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+                  <token name="InputSinkEnabled">0</token>
                   <float name="LightInfluence">0</float>
                   <float name="MaxDistance">150</float>
                   <Ref name="PlayerToHideFrom">null</Ref>
@@ -44695,6 +44780,7 @@
                     <Z>0</Z>
                   </Vector3>
                   <UniqueId name="HistoryId">04b2f122bba9b334032eb339006bba84</UniqueId>
+                  <token name="InputSinkEnabled">0</token>
                   <float name="LightInfluence">0</float>
                   <float name="MaxDistance">150</float>
                   <Ref name="PlayerToHideFrom">null</Ref>
@@ -60489,6 +60575,7 @@
                     <Z>0</Z>
                   </Vector3>
                   <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+                  <token name="InputSinkEnabled">0</token>
                   <float name="LightInfluence">0</float>
                   <float name="MaxDistance">50</float>
                   <Ref name="PlayerToHideFrom">null</Ref>
@@ -114121,6 +114208,7 @@
                     <Z>0</Z>
                   </Vector3>
                   <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+                  <token name="InputSinkEnabled">0</token>
                   <float name="LightInfluence">0</float>
                   <float name="MaxDistance">50</float>
                   <Ref name="PlayerToHideFrom">null</Ref>
@@ -283155,6 +283243,7 @@
                     <Z>0</Z>
                   </Vector3>
                   <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+                  <token name="InputSinkEnabled">0</token>
                   <float name="LightInfluence">0</float>
                   <float name="MaxDistance">150</float>
                   <Ref name="PlayerToHideFrom">null</Ref>
@@ -303167,6 +303256,7 @@
                       <Z>0</Z>
                     </Vector3>
                     <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+                    <token name="InputSinkEnabled">0</token>
                     <float name="LightInfluence">0</float>
                     <float name="MaxDistance">150</float>
                     <Ref name="PlayerToHideFrom">null</Ref>
@@ -371068,6 +371158,7 @@
                       <Z>0</Z>
                     </Vector3>
                     <UniqueId name="HistoryId">0000000000000000000000000000afdf</UniqueId>
+                    <token name="InputSinkEnabled">0</token>
                     <float name="LightInfluence">0</float>
                     <float name="MaxDistance">150</float>
                     <Ref name="PlayerToHideFrom">null</Ref>
@@ -428648,6 +428739,7 @@
                       <Z>0</Z>
                     </Vector3>
                     <UniqueId name="HistoryId">0000000000000000000000000000387a</UniqueId>
+                    <token name="InputSinkEnabled">0</token>
                     <float name="LightInfluence">0</float>
                     <float name="MaxDistance">50</float>
                     <Ref name="PlayerToHideFrom">null</Ref>
@@ -454468,6 +454560,7 @@ end</string>
                       <Z>0</Z>
                     </Vector3>
                     <UniqueId name="HistoryId">45574028d4f122100975ab7900000bdf</UniqueId>
+                    <token name="InputSinkEnabled">0</token>
                     <float name="LightInfluence">0</float>
                     <float name="MaxDistance">150</float>
                     <Ref name="PlayerToHideFrom">null</Ref>
@@ -497876,6 +497969,7 @@ end</string>
                       <Z>0</Z>
                     </Vector3>
                     <UniqueId name="HistoryId">00000000000000000000000000008ff7</UniqueId>
+                    <token name="InputSinkEnabled">0</token>
                     <float name="LightInfluence">0</float>
                     <float name="MaxDistance">150</float>
                     <Ref name="PlayerToHideFrom">null</Ref>
@@ -543623,6 +543717,7 @@ end</string>
                       <Z>0</Z>
                     </Vector3>
                     <UniqueId name="HistoryId">0000000000000000000000000000e9ba</UniqueId>
+                    <token name="InputSinkEnabled">0</token>
                     <float name="LightInfluence">0</float>
                     <float name="MaxDistance">150</float>
                     <Ref name="PlayerToHideFrom">null</Ref>
@@ -587857,6 +587952,7 @@ end</string>
                     <Z>0</Z>
                   </Vector3>
                   <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+                  <token name="InputSinkEnabled">0</token>
                   <float name="LightInfluence">0</float>
                   <float name="MaxDistance">150</float>
                   <Ref name="PlayerToHideFrom">null</Ref>
@@ -658873,6 +658969,7 @@ end</string>
                     <Z>0</Z>
                   </Vector3>
                   <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+                  <token name="InputSinkEnabled">0</token>
                   <float name="LightInfluence">0</float>
                   <float name="MaxDistance">150</float>
                   <Ref name="PlayerToHideFrom">null</Ref>
@@ -681015,6 +681112,7 @@ end</string>
                     <Z>0</Z>
                   </Vector3>
                   <UniqueId name="HistoryId">45574028d4f122100975ab7900000bdf</UniqueId>
+                  <token name="InputSinkEnabled">0</token>
                   <float name="LightInfluence">0</float>
                   <float name="MaxDistance">150</float>
                   <Ref name="PlayerToHideFrom">null</Ref>
@@ -749640,6 +749738,7 @@ end</string>
                     <Z>0</Z>
                   </Vector3>
                   <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+                  <token name="InputSinkEnabled">0</token>
                   <float name="LightInfluence">0</float>
                   <float name="MaxDistance">257.33667</float>
                   <Ref name="PlayerToHideFrom">null</Ref>
@@ -851176,6 +851275,7 @@ end</string>
                     <Z>0</Z>
                   </Vector3>
                   <UniqueId name="HistoryId">4b3330b6ca1f4f50032e93e600023926</UniqueId>
+                  <token name="InputSinkEnabled">0</token>
                   <float name="LightInfluence">0</float>
                   <float name="MaxDistance">133.24342</float>
                   <Ref name="PlayerToHideFrom">null</Ref>
@@ -921715,6 +921815,7 @@ end</string>
                     <Z>0</Z>
                   </Vector3>
                   <UniqueId name="HistoryId">45574028d4f122100975ab7900000bdf</UniqueId>
+                  <token name="InputSinkEnabled">0</token>
                   <float name="LightInfluence">0</float>
                   <float name="MaxDistance">150</float>
                   <Ref name="PlayerToHideFrom">null</Ref>
@@ -939921,6 +940022,7 @@ end)
         <int name="DisplayOrder">0</int>
         <bool name="Enabled">true</bool>
         <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+        <token name="InputSinkEnabled">0</token>
         <bool name="ResetOnSpawn">false</bool>
         <Ref name="RootLocalizationTable">null</Ref>
         <token name="SafeAreaCompatibility">1</token>
@@ -971089,6 +971191,7 @@ return HolidayConfigs
           <Z>0</Z>
         </Vector3>
         <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+        <token name="InputSinkEnabled">0</token>
         <float name="LightInfluence">0</float>
         <float name="MaxDistance">150</float>
         <Ref name="PlayerToHideFrom">null</Ref>
@@ -971553,6 +971656,7 @@ return HolidayConfigs
           <Z>0</Z>
         </Vector3>
         <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+        <token name="InputSinkEnabled">0</token>
         <float name="LightInfluence">0</float>
         <float name="MaxDistance">150</float>
         <Ref name="PlayerToHideFrom">null</Ref>
@@ -996101,6 +996205,7 @@ return HolidayConfigs
                 <Z>0</Z>
               </Vector3>
               <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+              <token name="InputSinkEnabled">0</token>
               <float name="LightInfluence">0</float>
               <float name="MaxDistance">150</float>
               <Ref name="PlayerToHideFrom">null</Ref>
@@ -1015903,6 +1016008,7 @@ end)
           <Z>0</Z>
         </Vector3>
         <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+        <token name="InputSinkEnabled">0</token>
         <float name="LightInfluence">0</float>
         <float name="MaxDistance">300</float>
         <Ref name="PlayerToHideFrom">null</Ref>
@@ -1106987,6 +1107093,7 @@ end)</string>
                 <Z>0</Z>
               </Vector3>
               <UniqueId name="HistoryId">4b3330b6ca1f4f50032e93e600023926</UniqueId>
+              <token name="InputSinkEnabled">0</token>
               <float name="LightInfluence">0</float>
               <float name="MaxDistance">150</float>
               <Ref name="PlayerToHideFrom">null</Ref>
@@ -1488182,7 +1488289,7 @@ return {
       </BinaryString>
       <int64 name="SourceAssetId">-1</int64>
       <BinaryString name="Tags"></BinaryString>
-      <UniqueId name="UniqueId">4d7b3ca3877a045f0af459c200000e7e</UniqueId>
+      <UniqueId name="UniqueId">353492f06e67d8120afc202900000e80</UniqueId>
     </Properties>
   </Item>
   <Item class="PermissionsService" referent="124694">
@@ -1488196,7 +1488303,7 @@ return {
       </BinaryString>
       <int64 name="SourceAssetId">-1</int64>
       <BinaryString name="Tags"></BinaryString>
-      <UniqueId name="UniqueId">4d7b3ca3877a045f0af459c200000ea3</UniqueId>
+      <UniqueId name="UniqueId">353492f06e67d8120afc202900000ea9</UniqueId>
     </Properties>
   </Item>
   <Item class="LuaWebService" referent="124695">
@@ -1488210,7 +1488317,7 @@ return {
       </BinaryString>
       <int64 name="SourceAssetId">-1</int64>
       <BinaryString name="Tags"></BinaryString>
-      <UniqueId name="UniqueId">4d7b3ca3877a045f0af459c200000fc3</UniqueId>
+      <UniqueId name="UniqueId">353492f06e67d8120afc202900000fc9</UniqueId>
     </Properties>
   </Item>
   <SharedStrings>

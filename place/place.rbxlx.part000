@@ -35,6 +35,7 @@
       <token name="IKControlConstraintSupport">0</token>
       <token name="ImprovedAnimationConstraint">0</token>
       <token name="ImprovedPhysicsReplication">0</token>
+      <token name="InputSinkEnabled">0</token>
       <token name="LayeredClothingCacheOptimizations">0</token>
       <token name="LevelOfDetail">0</token>
       <token name="LuauTypeCheckMode">0</token>
@@ -64,13 +65,14 @@
       <token name="ModelStreamingBehavior">0</token>
       <token name="ModelStreamingMode">0</token>
       <bool name="NeedsPivotMigration">false</bool>
+      <token name="NextGenerationPhysicsSolver">0</token>
       <token name="NextGenerationReplication">0</token>
+      <token name="ParticlesUseDynamicWind">0</token>
       <token name="PathfindingUseImprovedSearch">0</token>
       <token name="PhysicsSteppingMethod">0</token>
       <token name="PlayerCharacterDestroyBehavior">0</token>
       <token name="PlayerScriptsUseInputActionSystem">0</token>
       <token name="PredictiveStreamingMode">0</token>
-      <token name="PrimalPhysicsSolver">0</token>
       <Ref name="PrimaryPart">null</Ref>
       <token name="RejectCharacterDeletions">0</token>
       <token name="RenderingCacheOptimizations">0</token>
@@ -99,7 +101,6 @@
       <bool name="TouchesUseCollisionGroups">false</bool>
       <UniqueId name="UniqueId">00000000000000000000000000000001</UniqueId>
       <token name="UseFixedSimulation">0</token>
-      <token name="UseInputSink">0</token>
       <token name="UseNewLuauTypeSolver">2</token>
       <token name="ValidateEnabledProximityPrompt">0</token>
       <float name="Wind">0</float>
@@ -13942,6 +13943,7 @@ mainModule.initialize(loader)</string>
               <bool name="Enabled">true</bool>
               <token name="Face">0</token>
               <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+              <token name="InputSinkEnabled">0</token>
               <float name="LightInfluence">0</float>
               <float name="MaxDistance">0</float>
               <float name="PixelsPerStud">50</float>
@@ -22606,6 +22608,7 @@ mainModule.initialize(loader)</string>
               <bool name="Enabled">true</bool>
               <token name="Face">3</token>
               <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+              <token name="InputSinkEnabled">0</token>
               <float name="LightInfluence">0</float>
               <float name="MaxDistance">0</float>
               <float name="PixelsPerStud">50</float>
@@ -24336,6 +24339,7 @@ mainModule.initialize(loader)</string>
               <bool name="Enabled">true</bool>
               <token name="Face">3</token>
               <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+              <token name="InputSinkEnabled">0</token>
               <float name="LightInfluence">0</float>
               <float name="MaxDistance">0</float>
               <float name="PixelsPerStud">50</float>
@@ -29787,6 +29791,7 @@ mainModule.initialize(loader)</string>
               <bool name="Enabled">true</bool>
               <token name="Face">0</token>
               <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+              <token name="InputSinkEnabled">0</token>
               <float name="LightInfluence">0</float>
               <float name="MaxDistance">0</float>
               <float name="PixelsPerStud">50</float>
@@ -36133,6 +36138,7 @@ mainModule.initialize(loader)</string>
               <bool name="Enabled">true</bool>
               <token name="Face">0</token>
               <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+              <token name="InputSinkEnabled">0</token>
               <float name="LightInfluence">0</float>
               <float name="MaxDistance">0</float>
               <float name="PixelsPerStud">50</float>
@@ -40720,6 +40726,7 @@ mainModule.initialize(loader)</string>
               <bool name="Enabled">true</bool>
               <token name="Face">3</token>
               <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+              <token name="InputSinkEnabled">0</token>
               <float name="LightInfluence">0</float>
               <float name="MaxDistance">0</float>
               <float name="PixelsPerStud">50</float>
@@ -42361,6 +42368,7 @@ mainModule.initialize(loader)</string>
               <bool name="Enabled">true</bool>
               <token name="Face">3</token>
               <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+              <token name="InputSinkEnabled">0</token>
               <float name="LightInfluence">0</float>
               <float name="MaxDistance">0</float>
               <float name="PixelsPerStud">50</float>
@@ -44157,6 +44165,7 @@ mainModule.initialize(loader)</string>
               <bool name="Enabled">true</bool>
               <token name="Face">3</token>
               <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+              <token name="InputSinkEnabled">0</token>
               <float name="LightInfluence">0</float>
               <float name="MaxDistance">0</float>
               <float name="PixelsPerStud">50</float>
@@ -46303,6 +46312,7 @@ mainModule.initialize(loader)</string>
               <bool name="Enabled">true</bool>
               <token name="Face">3</token>
               <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+              <token name="InputSinkEnabled">0</token>
               <float name="LightInfluence">0</float>
               <float name="MaxDistance">0</float>
               <float name="PixelsPerStud">50</float>
@@ -46910,6 +46920,7 @@ mainModule.initialize(loader)</string>
               <bool name="Enabled">true</bool>
               <token name="Face">0</token>
               <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+              <token name="InputSinkEnabled">0</token>
               <float name="LightInfluence">0</float>
               <float name="MaxDistance">0</float>
               <float name="PixelsPerStud">50</float>
@@ -47744,6 +47755,7 @@ mainModule.initialize(loader)</string>
               <bool name="Enabled">true</bool>
               <token name="Face">0</token>
               <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+              <token name="InputSinkEnabled">0</token>
               <float name="LightInfluence">0</float>
               <float name="MaxDistance">0</float>
               <float name="PixelsPerStud">50</float>
@@ -64165,6 +64177,7 @@ mainModule.initialize(loader)</string>
               <bool name="Enabled">true</bool>
               <token name="Face">0</token>
               <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+              <token name="InputSinkEnabled">0</token>
               <float name="LightInfluence">0</float>
               <float name="MaxDistance">0</float>
               <float name="PixelsPerStud">50</float>
@@ -68744,6 +68757,7 @@ mainModule.initialize(loader)</string>
               <bool name="Enabled">true</bool>
               <token name="Face">0</token>
               <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+              <token name="InputSinkEnabled">0</token>
               <float name="LightInfluence">0</float>
               <float name="MaxDistance">0</float>
               <float name="PixelsPerStud">50</float>
@@ -69560,6 +69574,7 @@ mainModule.initialize(loader)</string>
               <bool name="Enabled">true</bool>
               <token name="Face">3</token>
               <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+              <token name="InputSinkEnabled">0</token>
               <float name="LightInfluence">0</float>
               <float name="MaxDistance">0</float>
               <float name="PixelsPerStud">50</float>
@@ -70259,6 +70274,7 @@ mainModule.initialize(loader)</string>
               <bool name="Enabled">true</bool>
               <token name="Face">3</token>
               <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+              <token name="InputSinkEnabled">0</token>
               <float name="LightInfluence">0</float>
               <float name="MaxDistance">0</float>
               <float name="PixelsPerStud">50</float>
@@ -70548,6 +70564,7 @@ mainModule.initialize(loader)</string>
               <bool name="Enabled">true</bool>
               <token name="Face">0</token>
               <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+              <token name="InputSinkEnabled">0</token>
               <float name="LightInfluence">0</float>
               <float name="MaxDistance">0</float>
               <float name="PixelsPerStud">50</float>
@@ -72186,6 +72203,7 @@ mainModule.initialize(loader)</string>
               <bool name="Enabled">true</bool>
               <token name="Face">3</token>
               <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+              <token name="InputSinkEnabled">0</token>
               <float name="LightInfluence">0</float>
               <float name="MaxDistance">0</float>
               <float name="PixelsPerStud">50</float>
@@ -73945,6 +73963,7 @@ mainModule.initialize(loader)</string>
               <bool name="Enabled">true</bool>
               <token name="Face">0</token>
               <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+              <token name="InputSinkEnabled">0</token>
               <float name="LightInfluence">0</float>
               <float name="MaxDistance">0</float>
               <float name="PixelsPerStud">50</float>
@@ -75401,6 +75420,7 @@ mainModule.initialize(loader)</string>
               <bool name="Enabled">true</bool>
               <token name="Face">3</token>
               <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+              <token name="InputSinkEnabled">0</token>
               <float name="LightInfluence">0</float>
               <float name="MaxDistance">0</float>
               <float name="PixelsPerStud">50</float>
@@ -89486,6 +89506,7 @@ mainModule.initialize(loader)</string>
               <bool name="Enabled">true</bool>
               <token name="Face">0</token>
               <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+              <token name="InputSinkEnabled">0</token>
               <float name="LightInfluence">0</float>
               <float name="MaxDistance">0</float>
               <float name="PixelsPerStud">50</float>
@@ -92192,6 +92213,7 @@ mainModule.initialize(loader)</string>
               <bool name="Enabled">true</bool>
               <token name="Face">3</token>
               <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+              <token name="InputSinkEnabled">0</token>
               <float name="LightInfluence">0</float>
               <float name="MaxDistance">0</float>
               <float name="PixelsPerStud">50</float>
@@ -96218,6 +96240,7 @@ mainModule.initialize(loader)</string>
               <bool name="Enabled">true</bool>
               <token name="Face">3</token>
               <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+              <token name="InputSinkEnabled">0</token>
               <float name="LightInfluence">0</float>
               <float name="MaxDistance">0</float>
               <float name="PixelsPerStud">50</float>
@@ -116818,6 +116841,7 @@ mainModule.initialize(loader)</string>
               <bool name="Enabled">true</bool>
               <token name="Face">0</token>
               <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+              <token name="InputSinkEnabled">0</token>
               <float name="LightInfluence">0</float>
               <float name="MaxDistance">0</float>
               <float name="PixelsPerStud">50</float>
@@ -124975,6 +124999,7 @@ mainModule.initialize(loader)</string>
               <bool name="Enabled">true</bool>
               <token name="Face">0</token>
               <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+              <token name="InputSinkEnabled">0</token>
               <float name="LightInfluence">0</float>
               <float name="MaxDistance">0</float>
               <float name="PixelsPerStud">50</float>
@@ -127592,6 +127617,7 @@ mainModule.initialize(loader)</string>
               <bool name="Enabled">true</bool>
               <token name="Face">3</token>
               <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+              <token name="InputSinkEnabled">0</token>
               <float name="LightInfluence">0</float>
               <float name="MaxDistance">0</float>
               <float name="PixelsPerStud">50</float>
@@ -128631,6 +128657,7 @@ mainModule.initialize(loader)</string>
               <bool name="Enabled">true</bool>
               <token name="Face">0</token>
               <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+              <token name="InputSinkEnabled">0</token>
               <float name="LightInfluence">0</float>
               <float name="MaxDistance">0</float>
               <float name="PixelsPerStud">50</float>
@@ -130885,6 +130912,7 @@ mainModule.initialize(loader)</string>
               <bool name="Enabled">true</bool>
               <token name="Face">3</token>
               <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+              <token name="InputSinkEnabled">0</token>
               <float name="LightInfluence">0</float>
               <float name="MaxDistance">0</float>
               <float name="PixelsPerStud">50</float>
@@ -132045,6 +132073,7 @@ mainModule.initialize(loader)</string>
               <bool name="Enabled">true</bool>
               <token name="Face">3</token>
               <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+              <token name="InputSinkEnabled">0</token>
               <float name="LightInfluence">0</float>
               <float name="MaxDistance">0</float>
               <float name="PixelsPerStud">50</float>
@@ -136685,6 +136714,7 @@ mainModule.initialize(loader)</string>
               <bool name="Enabled">true</bool>
               <token name="Face">0</token>
               <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+              <token name="InputSinkEnabled">0</token>
               <float name="LightInfluence">0</float>
               <float name="MaxDistance">0</float>
               <float name="PixelsPerStud">50</float>
@@ -137313,6 +137343,7 @@ mainModule.initialize(loader)</string>
               <bool name="Enabled">true</bool>
               <token name="Face">3</token>
               <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+              <token name="InputSinkEnabled">0</token>
               <float name="LightInfluence">0</float>
               <float name="MaxDistance">0</float>
               <float name="PixelsPerStud">50</float>
@@ -165516,6 +165547,7 @@ mainModule.initialize(loader)</string>
               <bool name="Enabled">true</bool>
               <token name="Face">0</token>
               <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+              <token name="InputSinkEnabled">0</token>
               <float name="LightInfluence">0</float>
               <float name="MaxDistance">0</float>
               <float name="PixelsPerStud">50</float>
@@ -167445,6 +167477,7 @@ mainModule.initialize(loader)</string>
               <bool name="Enabled">true</bool>
               <token name="Face">3</token>
               <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+              <token name="InputSinkEnabled">0</token>
               <float name="LightInfluence">0</float>
               <float name="MaxDistance">0</float>
               <float name="PixelsPerStud">50</float>
@@ -169428,6 +169461,7 @@ mainModule.initialize(loader)</string>
               <bool name="Enabled">true</bool>
               <token name="Face">3</token>
               <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+              <token name="InputSinkEnabled">0</token>
               <float name="LightInfluence">0</float>
               <float name="MaxDistance">0</float>
               <float name="PixelsPerStud">50</float>
@@ -195271,6 +195305,7 @@ mainModule.initialize(loader)</string>
               <bool name="Enabled">true</bool>
               <token name="Face">3</token>
               <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+              <token name="InputSinkEnabled">0</token>
               <float name="LightInfluence">0</float>
               <float name="MaxDistance">0</float>
               <float name="PixelsPerStud">50</float>
@@ -199702,6 +199737,7 @@ mainModule.initialize(loader)</string>
               <bool name="Enabled">true</bool>
               <token name="Face">0</token>
               <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+              <token name="InputSinkEnabled">0</token>
               <float name="LightInfluence">0</float>
               <float name="MaxDistance">0</float>
               <float name="PixelsPerStud">50</float>
@@ -204727,6 +204763,7 @@ mainModule.initialize(loader)</string>
               <bool name="Enabled">true</bool>
               <token name="Face">3</token>
               <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+              <token name="InputSinkEnabled">0</token>
               <float name="LightInfluence">0</float>
               <float name="MaxDistance">0</float>
               <float name="PixelsPerStud">50</float>
@@ -226757,6 +226794,7 @@ mainModule.initialize(loader)</string>
               <bool name="Enabled">true</bool>
               <token name="Face">3</token>
               <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+              <token name="InputSinkEnabled">0</token>
               <float name="LightInfluence">0</float>
               <float name="MaxDistance">0</float>
               <float name="PixelsPerStud">50</float>
@@ -229058,6 +229096,7 @@ mainModule.initialize(loader)</string>
               <bool name="Enabled">true</bool>
               <token name="Face">0</token>
               <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+              <token name="InputSinkEnabled">0</token>
               <float name="LightInfluence">0</float>
               <float name="MaxDistance">0</float>
               <float name="PixelsPerStud">50</float>
@@ -229379,6 +229418,7 @@ mainModule.initialize(loader)</string>
               <bool name="Enabled">true</bool>
               <token name="Face">0</token>
               <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+              <token name="InputSinkEnabled">0</token>
               <float name="LightInfluence">0</float>
               <float name="MaxDistance">0</float>
               <float name="PixelsPerStud">50</float>
@@ -235336,6 +235376,7 @@ mainModule.initialize(loader)</string>
               <bool name="Enabled">true</bool>
               <token name="Face">3</token>
               <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+              <token name="InputSinkEnabled">0</token>
               <float name="LightInfluence">0</float>
               <float name="MaxDistance">0</float>
               <float name="PixelsPerStud">50</float>
@@ -237166,6 +237207,7 @@ mainModule.initialize(loader)</string>
               <bool name="Enabled">true</bool>
               <token name="Face">0</token>
               <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+              <token name="InputSinkEnabled">0</token>
               <float name="LightInfluence">0</float>
               <float name="MaxDistance">0</float>
               <float name="PixelsPerStud">50</float>
@@ -240938,6 +240980,7 @@ mainModule.initialize(loader)</string>
               <bool name="Enabled">true</bool>
               <token name="Face">3</token>
               <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+              <token name="InputSinkEnabled">0</token>
               <float name="LightInfluence">0</float>
               <float name="MaxDistance">0</float>
               <float name="PixelsPerStud">50</float>
@@ -242683,6 +242726,7 @@ mainModule.initialize(loader)</string>
               <bool name="Enabled">true</bool>
               <token name="Face">0</token>
               <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+              <token name="InputSinkEnabled">0</token>
               <float name="LightInfluence">0</float>
               <float name="MaxDistance">0</float>
               <float name="PixelsPerStud">50</float>
@@ -244053,6 +244097,7 @@ mainModule.initialize(loader)</string>
               <bool name="Enabled">true</bool>
               <token name="Face">3</token>
               <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+              <token name="InputSinkEnabled">0</token>
               <float name="LightInfluence">0</float>
               <float name="MaxDistance">0</float>
               <float name="PixelsPerStud">50</float>
@@ -855693,6 +855738,7 @@ return Util
         <int name="DisplayOrder">2</int>
         <bool name="Enabled">true</bool>
         <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+        <token name="InputSinkEnabled">0</token>
         <bool name="ResetOnSpawn">false</bool>
         <Ref name="RootLocalizationTable">null</Ref>
         <token name="SafeAreaCompatibility">1</token>
@@ -867982,6 +868028,7 @@ end
         <int name="DisplayOrder">0</int>
         <bool name="Enabled">true</bool>
         <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+        <token name="InputSinkEnabled">0</token>
         <bool name="ResetOnSpawn">false</bool>
         <Ref name="RootLocalizationTable">null</Ref>
         <token name="SafeAreaCompatibility">1</token>
@@ -868115,6 +868162,7 @@ sound.Ended:Connect(playNext)
         <int name="DisplayOrder">1</int>
         <bool name="Enabled">true</bool>
         <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+        <token name="InputSinkEnabled">0</token>
         <bool name="ResetOnSpawn">false</bool>
         <Ref name="RootLocalizationTable">null</Ref>
         <token name="SafeAreaCompatibility">1</token>
@@ -895733,6 +895781,7 @@ end</string>
         <int name="DisplayOrder">0</int>
         <bool name="Enabled">true</bool>
         <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+        <token name="InputSinkEnabled">0</token>
         <bool name="ResetOnSpawn">false</bool>
         <Ref name="RootLocalizationTable">null</Ref>
         <token name="SafeAreaCompatibility">1</token>
@@ -897692,7 +897741,7 @@ end)
         </BinaryString>
         <int64 name="SourceAssetId">-1</int64>
         <BinaryString name="Tags"></BinaryString>
-        <UniqueId name="UniqueId">4d7b3ca3877a045f0af459c200000e9c</UniqueId>
+        <UniqueId name="UniqueId">353492f06e67d8120afc202900000ea2</UniqueId>
       </Properties>
       <Item class="AvatarBodyRules" referent="10133">
         <Properties>
@@ -897750,7 +897799,7 @@ end)
           <int64 name="SourceAssetId">-1</int64>
           <BinaryString name="Tags"></BinaryString>
           <int64 name="TorsoOverride">0</int64>
-          <UniqueId name="UniqueId">4d7b3ca3877a045f0af459c200000e9d</UniqueId>
+          <UniqueId name="UniqueId">353492f06e67d8120afc202900000ea3</UniqueId>
         </Properties>
       </Item>
       <Item class="AvatarCollisionRules" referent="10134">
@@ -897773,7 +897822,7 @@ end)
           </Vector3>
           <int64 name="SourceAssetId">-1</int64>
           <BinaryString name="Tags"></BinaryString>
-          <UniqueId name="UniqueId">4d7b3ca3877a045f0af459c200000e9e</UniqueId>
+          <UniqueId name="UniqueId">353492f06e67d8120afc202900000ea4</UniqueId>
         </Properties>
       </Item>
       <Item class="AvatarAnimationRules" referent="10135">
@@ -897818,7 +897867,7 @@ end)
           <int64 name="SwimAnimationOverride">0</int64>
           <int64 name="SwimIdleAnimationOverride">0</int64>
           <BinaryString name="Tags"></BinaryString>
-          <UniqueId name="UniqueId">4d7b3ca3877a045f0af459c200000e9f</UniqueId>
+          <UniqueId name="UniqueId">353492f06e67d8120afc202900000ea5</UniqueId>
           <int64 name="WalkAnimationOverride">0</int64>
         </Properties>
       </Item>
@@ -897867,7 +897916,7 @@ end)
           <int64 name="ShoulderAccessoryOverride">0</int64>
           <int64 name="SourceAssetId">-1</int64>
           <BinaryString name="Tags"></BinaryString>
-          <UniqueId name="UniqueId">4d7b3ca3877a045f0af459c200000ea0</UniqueId>
+          <UniqueId name="UniqueId">353492f06e67d8120afc202900000ea6</UniqueId>
           <int64 name="WaistAccessoryOverride">0</int64>
         </Properties>
       </Item>
@@ -897925,7 +897974,7 @@ end)
           <int64 name="SweaterAccessoryOverride">0</int64>
           <int64 name="TShirtAccessoryOverride">0</int64>
           <BinaryString name="Tags"></BinaryString>
-          <UniqueId name="UniqueId">4d7b3ca3877a045f0af459c200000ea1</UniqueId>
+          <UniqueId name="UniqueId">353492f06e67d8120afc202900000ea7</UniqueId>
         </Properties>
       </Item>
       <Item class="AvatarAbilityRules" referent="10138">
@@ -897952,7 +898001,7 @@ end)
           </BinaryString>
           <int64 name="SourceAssetId">-1</int64>
           <BinaryString name="Tags"></BinaryString>
-          <UniqueId name="UniqueId">4d7b3ca3877a045f0af459c200000ea2</UniqueId>
+          <UniqueId name="UniqueId">353492f06e67d8120afc202900000ea8</UniqueId>
         </Properties>
       </Item>
     </Item>
@@ -1054718,6 +1054767,7 @@ end)
           <int name="DisplayOrder">0</int>
           <bool name="Enabled">true</bool>
           <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+          <token name="InputSinkEnabled">0</token>
           <bool name="ResetOnSpawn">true</bool>
           <Ref name="RootLocalizationTable">null</Ref>
           <token name="SafeAreaCompatibility">1</token>
@@ -1062488,6 +1062538,7 @@ end)
           <int name="DisplayOrder">0</int>
           <bool name="Enabled">true</bool>
           <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+          <token name="InputSinkEnabled">0</token>
           <bool name="ResetOnSpawn">true</bool>
           <Ref name="RootLocalizationTable">null</Ref>
           <token name="SafeAreaCompatibility">1</token>
@@ -1082586,6 +1082637,7 @@ end
           <int name="DisplayOrder">0</int>
           <bool name="Enabled">true</bool>
           <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+          <token name="InputSinkEnabled">0</token>
           <bool name="ResetOnSpawn">true</bool>
           <Ref name="RootLocalizationTable">null</Ref>
           <token name="SafeAreaCompatibility">1</token>
@@ -1249371,6 +1249423,7 @@ end
                     <Z>0</Z>
                   </Vector3>
                   <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+                  <token name="InputSinkEnabled">0</token>
                   <float name="LightInfluence">0</float>
                   <float name="MaxDistance">150</float>
                   <Ref name="PlayerToHideFrom">null</Ref>
@@ -1359170,6 +1359223,7 @@ script.Parent.Touched:connect(onTouched)
                   <Z>0</Z>
                 </Vector3>
                 <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+                <token name="InputSinkEnabled">0</token>
                 <float name="LightInfluence">0</float>
                 <float name="MaxDistance">150</float>
                 <Ref name="PlayerToHideFrom">null</Ref>
@@ -1429507,6 +1429561,7 @@ end)
                   <Z>0</Z>
                 </Vector3>
                 <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+                <token name="InputSinkEnabled">0</token>
                 <float name="LightInfluence">0</float>
                 <float name="MaxDistance">150</float>
                 <Ref name="PlayerToHideFrom">null</Ref>
@@ -1487419,6 +1487474,7 @@ end)
                   <Z>0</Z>
                 </Vector3>
                 <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+                <token name="InputSinkEnabled">0</token>
                 <float name="LightInfluence">0</float>
                 <float name="MaxDistance">150</float>
                 <Ref name="PlayerToHideFrom">null</Ref>
@@ -1491995,6 +1492051,7 @@ end)
                 <Z>0</Z>
               </Vector3>
               <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+              <token name="InputSinkEnabled">0</token>
               <float name="LightInfluence">0</float>
               <float name="MaxDistance">150</float>
               <Ref name="PlayerToHideFrom">null</Ref>
@@ -1511285,6 +1511342,7 @@ end)
                   <Z>0</Z>
                 </Vector3>
                 <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+                <token name="InputSinkEnabled">0</token>
                 <float name="LightInfluence">0</float>
                 <float name="MaxDistance">150</float>
                 <Ref name="PlayerToHideFrom">null</Ref>
@@ -1522856,6 +1522914,7 @@ end)
                   <Z>0</Z>
                 </Vector3>
                 <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+                <token name="InputSinkEnabled">0</token>
                 <float name="LightInfluence">0</float>
                 <float name="MaxDistance">150</float>
                 <Ref name="PlayerToHideFrom">null</Ref>
@@ -1523787,6 +1523846,7 @@ end)
                 <Z>0</Z>
               </Vector3>
               <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+              <token name="InputSinkEnabled">0</token>
               <float name="LightInfluence">0</float>
               <float name="MaxDistance">150</float>
               <Ref name="PlayerToHideFrom">null</Ref>
@@ -1540147,6 +1540207,7 @@ end)
                   <Z>0</Z>
                 </Vector3>
                 <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+                <token name="InputSinkEnabled">0</token>
                 <float name="LightInfluence">0</float>
                 <float name="MaxDistance">150</float>
                 <Ref name="PlayerToHideFrom">null</Ref>
@@ -1574316,6 +1574377,7 @@ end)
                   <Z>0</Z>
                 </Vector3>
                 <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+                <token name="InputSinkEnabled">0</token>
                 <float name="LightInfluence">0</float>
                 <float name="MaxDistance">150</float>
                 <Ref name="PlayerToHideFrom">null</Ref>
@@ -1617343,6 +1617405,7 @@ end)
                   <Z>0</Z>
                 </Vector3>
                 <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+                <token name="InputSinkEnabled">0</token>
                 <float name="LightInfluence">0</float>
                 <float name="MaxDistance">150</float>
                 <Ref name="PlayerToHideFrom">null</Ref>
@@ -1754446,6 +1754509,7 @@ end)
                   <Z>0</Z>
                 </Vector3>
                 <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+                <token name="InputSinkEnabled">0</token>
                 <float name="LightInfluence">0</float>
                 <float name="MaxDistance">150</float>
                 <Ref name="PlayerToHideFrom">null</Ref>
@@ -1789915,6 +1789979,7 @@ script.Parent.Touched:connect(onTouched)
                   <Z>0</Z>
                 </Vector3>
                 <UniqueId name="HistoryId">04b2f122bba9b334032eb339006bba84</UniqueId>
+                <token name="InputSinkEnabled">0</token>
                 <float name="LightInfluence">0</float>
                 <float name="MaxDistance">150</float>
                 <Ref name="PlayerToHideFrom">null</Ref>
@@ -1831279,6 +1831344,7 @@ end)
                   <Z>0</Z>
                 </Vector3>
                 <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+                <token name="InputSinkEnabled">0</token>
                 <float name="LightInfluence">0</float>
                 <float name="MaxDistance">150</float>
                 <Ref name="PlayerToHideFrom">null</Ref>
@@ -1950617,6 +1950683,7 @@ end)
                   <Z>0</Z>
                 </Vector3>
                 <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+                <token name="InputSinkEnabled">0</token>
                 <float name="LightInfluence">0</float>
                 <float name="MaxDistance">150</float>
                 <Ref name="PlayerToHideFrom">null</Ref>
@@ -1971715,6 +1971782,7 @@ end)
                   <Z>0</Z>
                 </Vector3>
                 <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+                <token name="InputSinkEnabled">0</token>
                 <float name="LightInfluence">0</float>
                 <float name="MaxDistance">150</float>
                 <Ref name="PlayerToHideFrom">null</Ref>
@@ -2010155,6 +2010223,7 @@ end)
                   <Z>0</Z>
                 </Vector3>
                 <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+                <token name="InputSinkEnabled">0</token>
                 <float name="LightInfluence">0</float>
                 <float name="MaxDistance">150</float>
                 <Ref name="PlayerToHideFrom">null</Ref>
@@ -2059342,69 +2059411,4 @@ script.Parent.Touched:connect(onTouched)
                         <BinaryString name="SerializedOverrides">
                         </BinaryString>
                         <int64 name="SourceAssetId">-1</int64>
-                        <BinaryString name="Tags"></BinaryString>
-                        <UniqueId name="UniqueId">000000000000000000000000000183bb</UniqueId>
-                        <float name="Weight">1</float>
-                      </Properties>
-                      <Item class="Pose" referent="33023">
-                        <Properties>
-                          <string name="Name">Neck2</string>
-                          <BinaryString name="AttributesSerialize"></BinaryString>
-                          <CoordinateFrame name="CFrame">
-                            <X>-0.000000011175871</X>
-                            <Y>0.0000007748604</Y>
-                            <Z>-0.0000002682209</Z>
-                            <R00>1</R00>
-                            <R01>-0</R01>
-                            <R02>0</R02>
-                            <R10>0</R10>
-                            <R11>0.9814556</R11>
-                            <R12>0.19168949</R12>
-                            <R20>-0</R20>
-                            <R21>-0.19168949</R21>
-                            <R22>0.9814556</R22>
-                          </CoordinateFrame>
-                          <SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
-                          <token name="EasingDirection">0</token>
-                          <token name="EasingStyle">0</token>
-                          <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
-                          <bool name="DefinesCapabilities">false</bool>
-                          <BinaryString name="SerializedOverrides">
-                          </BinaryString>
-                          <int64 name="SourceAssetId">-1</int64>
-                          <BinaryString name="Tags"></BinaryString>
-                          <UniqueId name="UniqueId">000000000000000000000000000183bc</UniqueId>
-                          <float name="Weight">1</float>
-                        </Properties>
-                        <Item class="Pose" referent="33024">
-                          <Properties>
-                            <string name="Name">Fakehead</string>
-                            <BinaryString name="AttributesSerialize"></BinaryString>
-                            <CoordinateFrame name="CFrame">
-                              <X>-0.000000014901161</X>
-                              <Y>-0.11806697</Y>
-                              <Z>0.6852458</Z>
-                              <R00>1</R00>
-                              <R01>-0</R01>
-                              <R02>0</R02>
-                              <R10>0</R10>
-                              <R11>0.7530123</R11>
-                              <R12>0.6580064</R12>
-                              <R20>-0</R20>
-                              <R21>-0.6580064</R21>
-                              <R22>0.7530123</R22>
-                            </CoordinateFrame>
-                            <SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
-                            <token name="EasingDirection">0</token>
-                            <token name="EasingStyle">0</token>
-                            <UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
-                            <bool name="DefinesCapabilities">false</bool>
-                            <BinaryString name="SerializedOverrides">
-                            </BinaryString>
-                            <int64 name="SourceAssetId">-1</int64>
-                            <BinaryString name="Tags"></BinaryString>
-                            <UniqueId name="UniqueId">000000000000000000000000000183bd</UniqueId>
-                            <float name="Weight">1</float>
-                          </Properties>
-                          <Item class="Pose" referent="33025">
-                            <Pro
+                        <BinaryString name="Tags"></Bi
