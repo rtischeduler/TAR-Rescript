@@ -1,17 +1,12 @@
 name: Sync Roblox Scripts
 
-# Save as .github/workflows/sync-roblox-scripts.yml in rtischeduler/KO-Rescript
-#
-# Required repo secret:   ROBLOX_API_KEY   (Open Cloud key owned by your group)
-#   Key permissions:      universe.place (read) + assets (read)
-#                         (add legacy-asset:manage if the download step returns 401/403)
-# Default universe ID is 10772894009; override with the manual input or the
-# ROBLOX_UNIVERSE_ID repo variable. If the universe -> place lookup ever fails,
-# set the ROBLOX_PLACE_ID variable (or the place_id input) to skip it.
-
 on:
   workflow_dispatch:
     inputs:
+      published:
+        description: "Pull the last PUBLISHED version (untick to pull the latest saved version)"
+        type: boolean
+        default: true
       universe_id:
         description: "Roblox Universe ID (default 10169054221)"
         required: false
@@ -76,11 +71,41 @@ jobs:
         env:
           ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
           PLACE_ID: ${{ steps.place.outputs.place_id }}
+          USE_PUBLISHED: ${{ github.event_name == 'schedule' || inputs.published }}
         run: |
           set -euo pipefail
-          LOCATION=$(curl -fsS -H "x-api-key: $ROBLOX_API_KEY" \
-            "https://apis.roblox.com/asset-delivery-api/v1/assetId/$PLACE_ID" \
-            | jq -r '.location')
+          DELIVERY="https://apis.roblox.com/asset-delivery-api/v1/assetId/$PLACE_ID"
+          if [ "$USE_PUBLISHED" = "true" ]; then
+            TOKEN=""
+            BEST=""
+            for page in $(seq 1 200); do
+              URL="https://apis.roblox.com/assets/v1/assets/$PLACE_ID/versions?maxPageSize=50"
+              [ -n "$TOKEN" ] && URL="$URL&pageToken=$(jq -rn --arg t "$TOKEN" '$t|@uri')"
+              CODE=$(curl -sS -o versions.json -w '%{http_code}' -H "x-api-key: $ROBLOX_API_KEY" "$URL")
+              if [ "$CODE" != "200" ]; then
+                cat versions.json; echo
+                echo "::error::Listing place versions failed with HTTP $CODE (the API key needs asset read access)"
+                exit 1
+              fi
+              LIST='(if type == "array" then . else (.assetVersions // []) end)'
+              FOUND=$(jq -r "$LIST | map(select(.published == true) | .path | split(\"/\") | last | tonumber) | max // empty" versions.json)
+              NEWEST_FIRST=$(jq -r "$LIST | map(.path | split(\"/\") | last | tonumber) | length > 1 and .[0] > .[-1]" versions.json)
+              if [ -n "$FOUND" ] && { [ -z "$BEST" ] || [ "$FOUND" -gt "$BEST" ]; }; then BEST="$FOUND"; fi
+              [ -n "$BEST" ] && [ "$NEWEST_FIRST" = "true" ] && break
+              TOKEN=$(jq -r 'if type == "object" then (.nextPageToken // empty) else empty end' versions.json)
+              [ -n "$TOKEN" ] || break
+            done
+            rm -f versions.json
+            if [ -z "$BEST" ]; then
+              echo "::error::No published version found for place $PLACE_ID. Publish it once, or untick 'published'."
+              exit 1
+            fi
+            echo "Pulling published version $BEST of place $PLACE_ID" | tee -a "$GITHUB_STEP_SUMMARY"
+            DELIVERY="$DELIVERY/version/$BEST"
+          else
+            echo "Pulling the latest saved version of place $PLACE_ID" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+          LOCATION=$(curl -fsS -H "x-api-key: $ROBLOX_API_KEY" "$DELIVERY" | jq -r '.location')
           if [ -z "$LOCATION" ] || [ "$LOCATION" = "null" ]; then
             echo "::error::Asset delivery returned no download location (check key permissions / place ownership)"
             exit 1
