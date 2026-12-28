@@ -152,15 +152,127 @@ local function roundLoading(data)
 	end
 end
 
-local function stormWarning(data)
-	local frame = center:FindFirstChild("StormWarning")
-	if not frame then
+-- ROBLOXian Weather Service banner. Positions are pixels on a 680px-tall screen.
+local banner = nil
+
+-- Upload weather_service_banner.png and paste its ID here ("rbxassetid://123").
+-- While this is empty, the same banner is built from frames.
+local BANNER_IMAGE = ""
+-- Texture already used by this game's "ROBLOX Logo" effect
+local LOGO_IMAGE = "rbxassetid://869345461"
+local TIMER_HIDDEN = UDim2.fromOffset(153, 49) -- tucked behind the banner
+local TIMER_SHOWN = UDim2.fromOffset(153, 78)
+
+local function make(className, parent, x, y, w, h, color)
+	local item = Instance.new(className)
+	item.Position = UDim2.fromOffset(x, y)
+	item.Size = UDim2.fromOffset(w, h)
+	item.BorderSizePixel = 0
+	if color then
+		item.BackgroundColor3 = color
+	else
+		item.BackgroundTransparency = 1
+	end
+	item.Parent = parent
+	return item
+end
+
+local function label(parent, x, y, w, h, textSize, color, background)
+	local item = make("TextLabel", parent, x, y, w, h, background)
+	item.Font = Enum.Font.SourceSansBold
+	item.TextColor3 = color or Color3.new(1, 1, 1)
+	item.TextScaled = true
+	item.Text = ""
+	local limit = Instance.new("UITextSizeConstraint")
+	limit.MaxTextSize = textSize
+	limit.Parent = item
+	return item
+end
+
+local function round(item, radius)
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, radius)
+	corner.Parent = item
+end
+
+local function buildBanner()
+	local playerGui = player:WaitForChild("PlayerGui")
+	local old = playerGui:FindFirstChild("WeatherService")
+	if old then
+		old:Destroy()
+	end
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "WeatherService"
+	gui.ResetOnSpawn = false
+	gui.IgnoreGuiInset = true
+	gui.DisplayOrder = 5
+	gui.Enabled = false
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+	local root = make("Frame", gui, 0, 0, 640, 108)
+	root.AnchorPoint = Vector2.new(0.5, 0)
+	root.Position = UDim2.new(0.5, 0, 0, 0)
+	local scale = Instance.new("UIScale")
+	scale.Parent = root
+	local camera = workspace.CurrentCamera
+	local function resize()
+		local size = camera.ViewportSize
+		scale.Scale = math.min(size.Y / 680, size.X / 700)
+	end
+	resize()
+	camera:GetPropertyChangedSignal("ViewportSize"):Connect(resize)
+
+	local blue = Color3.fromRGB(0, 153, 238)
+	local light = Color3.fromRGB(50, 166, 236)
+	if BANNER_IMAGE ~= "" then
+		make("ImageLabel", root, 0, 0, 640, 78).Image = BANNER_IMAGE
+	else
+		local body = make("Frame", root, 0, 0, 640, 78, blue)
+		round(body, 10)
+		local header = make("Frame", root, 0, 0, 640, 25, Color3.fromRGB(23, 96, 141))
+		label(header, 0, 0, 640, 20, 16, Color3.fromRGB(20, 36, 140)).Text = "ROBLOXian Weather Service"
+
+		local badge = make("Frame", root, 3, 32, 46, 46, Color3.fromRGB(105, 183, 232))
+		round(badge, 23)
+		local stroke = Instance.new("UIStroke")
+		stroke.Color = Color3.fromRGB(80, 110, 135)
+		stroke.Thickness = 2
+		stroke.Parent = badge
+		label(badge, 3, 17, 40, 10, 10).Text = "WEATHER"
+		label(badge, 3, 25, 40, 10, 10).Text = "SERVICE"
+		label(root, 237, 40, 384, 16, 14).Text = "WEATHER STATEMENTS:"
+	end
+	make("ImageLabel", root, 18, 35, 16, 16).Image = LOGO_IMAGE
+
+	local items = { gui = gui, timerShown = false }
+	items.weather = label(root, 96, 45, 128, 32, 26, nil, light)
+	items.statement = label(root, 237, 55, 384, 22, 19, nil, light)
+	items.timer = label(root, 153, 49, 320, 29, 24, nil, Color3.fromRGB(0, 116, 240))
+	items.timer.ZIndex = 0 -- draws behind the banner
+	round(items.timer, 6)
+
+	gui.Parent = playerGui
+	return items
+end
+
+local function weatherReport(data)
+	banner = banner or buildBanner()
+	banner.gui.Enabled = data.A == true
+	if not data.A then
+		banner.timerShown = false
+		banner.timer.Position = TIMER_HIDDEN
 		return
 	end
-	frame.Visible = data.A == true
-	if data.A and data.B then
-		local prefix = tonumber(data.B) and "rbxassetid://" or "rbxgameasset://Images/"
-		frame.Frame.Text.Image = prefix .. data.B
+	banner.weather.Text = data.weather
+	banner.statement.Text = data.statement
+	if data.timeLeft then
+		banner.timer.Text = "Time left: " .. data.timeLeft .. " seconds"
+	end
+	local show = data.timeLeft ~= nil
+	if show ~= banner.timerShown then
+		banner.timerShown = show
+		local target = show and TIMER_SHOWN or TIMER_HIDDEN
+		TweenService:Create(banner.timer, TweenInfo.new(0.6, Enum.EasingStyle.Quad), { Position = target }):Play()
 	end
 end
 
@@ -234,14 +346,23 @@ local handlers = {
 	startVoting = startVoting,
 	endVoting = stopVoting,
 	RoundLoading = roundLoading,
-	StormWarning = stormWarning,
+	Weather = weatherReport,
 	BonusWarning = bonusWarning,
 	Fade = function(data)
 		fade(data.A)
 	end,
 	CountdownClock = function(data)
+		local isIntermission = data.A == true and data.D == true
+		local intermission = center:FindFirstChild("Intermission")
+		if intermission then
+			intermission.Visible = isIntermission
+		end
 		local clock = center:FindFirstChild("Clock")
 		if clock then
+			-- During intermission, drop the "storm is coming" header and move
+			-- the timer below the intermission image.
+			clock.Frame.Visible = not isIntermission
+			clock.Position = UDim2.new(-3.5, 0, isIntermission and 1.1 or 0, 0)
 			clock.Visible = data.A == true
 			if data.A then
 				clock.Clock.Text = data.B
@@ -256,14 +377,6 @@ local handlers = {
 	end,
 	PlaySound = function(data)
 		playUISound(data.B, data.A)
-	end,
-	GameClock = function(data)
-		local clock = center:FindFirstChild("RoundClock")
-		if clock then
-			clock.Visible = data.A == true
-			clock.Frame.Message.Text = data.B
-			clock.Clock.Text = data.C
-		end
 	end,
 	RoundResults = function(data)
 		roundResults(data.A)

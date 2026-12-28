@@ -14,7 +14,7 @@ local tornadoesFolder = assets.Tornadoes
 local boardFrame = workspace.Game.Specials.MapVoteBoard.UI.Frame
 
 local INTERMISSION_TIME = 20
-local FORMING_TIME = 12
+local FORMING_TIME = 60
 local ROUND_TIME = 100
 local RESULTS_TIME = 8
 local BASE_REWARD = 100
@@ -85,10 +85,6 @@ local played = {}
 local currentMap = nil
 local roundStarted = 0
 local clockState = nil
-local formattedTime = function(seconds)
-	return string.format("%d:%02d", math.floor(seconds / 60), seconds % 60)
-end
-
 local function send(data)
 	roundEvent:FireAllClients(data)
 end
@@ -175,14 +171,71 @@ local function returnToLobby()
 	end
 end
 
-local function countdown(seconds, boomAt)
+local function countdown(seconds, boomAt, isIntermission)
 	clockActive.Value = true
 	for remaining = seconds, 0, -1 do
-		send({ reason = "CountdownClock", A = true, B = tostring(remaining), C = remaining <= boomAt and remaining > 0 })
+		send({ reason = "CountdownClock", A = true, B = tostring(remaining), C = remaining <= boomAt and remaining > 0, D = isIntermission })
 		task.wait(1)
 	end
 	clockActive.Value = false
 	send({ reason = "CountdownClock", A = false })
+end
+
+-- Lines for the ROBLOXian Weather Service banner, spread evenly over the forming countdown
+local FORMING_LINES = {
+	"IT'S A NICE DAY IN %s... FOR NOW.",
+	"DARK CLOUDS ARE BUILDING OVER %s.",
+	"FUNNELS HAVE BEEN SPOTTED NEARBY. STAY ALERT!",
+	"FIND SHELTER AND STAY AWAY FROM WINDOWS.",
+	"[ALERT] TORNADO WATCH ISSUED FOR %s!",
+}
+local SPECIAL_LINES = {
+	["Sharknado"] = "REPORTS SAY SHARKS ARE CAUGHT IN THE WIND!",
+	["Deadnado"] = "REPORTS OF ZOMBIES INSIDE THE STORM!",
+	["Firenado"] = "A FIRE IS FEEDING THIS STORM!",
+	["Toastnado"] = "WE ARE PICKING UP... TOAST?",
+	["Low Gravity"] = "GRAVITY READINGS ARE DROPPING!",
+	["Unstoppable"] = "THIS COULD BE THE BIGGEST STORM ON RECORD!",
+}
+local ROUND_LINES = {
+	["Sharknado"] = "THERE'S A SHARKNADO! WHAT DO WE DO?",
+}
+local SAFETY_LINES = {
+	"SEEK SHELTER IMMEDIATELY!",
+	"DO NOT GO OUTSIDE. STAY TUNED TO THIS STATION.",
+}
+
+local function weatherReport(weather, statement, timeLeft)
+	clockState = {
+		reason = "Weather",
+		A = true,
+		weather = weather,
+		statement = statement,
+		timeLeft = timeLeft,
+	}
+	send(clockState)
+end
+
+local function formingBroadcast(mapName, gamemodeName, brewStorm)
+	local lines = table.clone(FORMING_LINES)
+	if SPECIAL_LINES[gamemodeName] then
+		table.insert(lines, 4, SPECIAL_LINES[gamemodeName])
+	end
+	for remaining = FORMING_TIME, 1, -1 do
+		local progress = (FORMING_TIME - remaining) / FORMING_TIME
+		local line = lines[math.floor(progress * #lines) + 1]
+		local statement = string.format(line, string.upper(mapName))
+		local weather = progress < 1 / 3 and "Sunny" or progress < 2 / 3 and "Cloudy" or "Stormy"
+		if weather == "Stormy" and brewStorm then
+			brewStorm()
+			brewStorm = nil
+		end
+		weatherReport(weather, statement) -- no countdown until the storm arrives
+		if remaining <= 3 then
+			send({ reason = "PlaySound", A = true, B = "Boom" })
+		end
+		task.wait(1)
+	end
 end
 
 local function voteWeight(player)
@@ -246,7 +299,7 @@ local function voteForMap()
 	votingOpen = true
 	send({ reason = "startVoting" })
 	send({ reason = "PlayMusic", A = "Intermission", B = true })
-	countdown(INTERMISSION_TIME, 5)
+	countdown(INTERMISSION_TIME, 5, true)
 	votingOpen = false
 	send({ reason = "endVoting" })
 	send({ reason = "PlayMusic", A = "Intermission", B = false })
@@ -274,10 +327,6 @@ end
 local function gamemodeImage(gamemode)
 	local decal = gamemode and gamemode:FindFirstChild("Decal")
 	return decal and decal.Value or ""
-end
-
-local function warningImage(image)
-	return string.match(image, "Images/(.+)$") or string.match(image, "(%d+)%D*$")
 end
 
 local function spawnTornadoes(gamemodeName)
@@ -327,28 +376,47 @@ end
 local function applyMapLighting(map)
 	local info = map:FindFirstChild("MapInfo")
 	local saved = {}
-	local added = {}
 	for _, item in Lighting:GetChildren() do
 		if item:IsA("Sky") or item:IsA("Atmosphere") then
 			table.insert(saved, item)
 			item.Parent = nil
 		end
 	end
-	local storm = assets.Weather:FindFirstChild("Storm")
-	local atmosphere = info and info:FindFirstChild("MapAtmosphere")
-	local sky = storm or (info and info:FindFirstChild("MapSky"))
-	for _, template in { sky, atmosphere } do
-		local clone = template:Clone()
-		clone.Parent = Lighting
-		table.insert(added, clone)
+	-- Start under the map's own sky; the storm sky arrives later
+	local calm = info and info:FindFirstChild("MapSky")
+	if not calm then
+		for _, item in saved do
+			if item:IsA("Sky") then
+				calm = item
+			end
+		end
 	end
+	local sky = nil
+	local function setSky(template)
+		if not template then
+			return
+		end
+		if sky then
+			sky:Destroy()
+		end
+		sky = template:Clone()
+		sky.Parent = Lighting
+	end
+	setSky(calm)
+	local fogStart, fogEnd = Lighting.FogStart, Lighting.FogEnd
+	Lighting.FogStart = 100000
+	Lighting.FogEnd = 100000
 	return function()
-		for _, item in added do
-			item:Destroy()
+		Lighting.FogStart = fogStart
+		Lighting.FogEnd = fogEnd
+		if sky then
+			sky:Destroy()
 		end
 		for _, item in saved do
 			item.Parent = Lighting
 		end
+	end, function()
+		setSky(assets.Weather:FindFirstChild("Storm"))
 	end
 end
 
@@ -406,7 +474,7 @@ local function cleanup()
 	workspace.Gravity = 196.2
 	send({ reason = "endVoting" })
 	send({ reason = "RoundLoading", A = false })
-	send({ reason = "StormWarning", A = false })
+	send({ reason = "Weather", A = false })
 	send({ reason = "GameClock", A = false, B = "", C = "" })
 	send({ reason = "CountdownClock", A = false })
 	for _, music in { "Intermission", "StormForming", "Destruction_Normal", "Destruction_Sharknado", "Destruction_Toastnado", "Destruction_Unstoppable", "Destruction_Firenado", "Destruction_Deadnado" } do
@@ -429,7 +497,8 @@ local function playRound()
 	table.insert(cleanups, function()
 		map:Destroy()
 	end)
-	table.insert(cleanups, applyMapLighting(mapTemplate))
+	local restoreLighting, brewStorm = applyMapLighting(mapTemplate)
+	table.insert(cleanups, restoreLighting)
 	task.wait(2)
 
 	currentSpawns = findSpawns(map)
@@ -437,16 +506,13 @@ local function playRound()
 		workspace.Gravity = 70
 	end
 	setSession(true)
-	roundStarted = os.clock()
+	roundStarted = os.clock() + FORMING_TIME
 	for _, player in Players:GetPlayers() do
 		addContestant(player)
 	end
 	send({ reason = "RoundLoading", A = false })
 	send({ reason = "PlayMusic", A = "StormForming", B = true })
-	send({ reason = "StormWarning", A = true, B = warningImage(image) })
-	send({ reason = "PlaySound", A = true, B = "WarningSiren" })
-	countdown(FORMING_TIME, 3)
-	send({ reason = "StormWarning", A = false })
+	formingBroadcast(mapTemplate.Name, gamemodeName, brewStorm)
 	send({ reason = "PlayMusic", A = "StormForming", B = false })
 
 	local tornadoes, names = spawnTornadoes(gamemodeName)
@@ -476,10 +542,15 @@ local function playRound()
 		end
 	end
 
-	roundClockActive.Value = true
 	for remaining = ROUND_TIME, 0, -1 do
-		clockState = { reason = "GameClock", A = true, B = message, C = formattedTime(remaining) }
-		send(clockState)
+		local statement = ROUND_LINES[gamemodeName] or string.upper(message)
+		local slot = math.floor((ROUND_TIME - remaining) / 8)
+		if remaining <= 15 then
+			statement = "THE STORM IS WEAKENING. HOLD ON!"
+		elseif slot % 2 == 1 then
+			statement = SAFETY_LINES[math.floor(slot / 2) % #SAFETY_LINES + 1]
+		end
+		weatherReport("Tornadoes", statement, remaining)
 
 		if disasters and remaining == math.floor(ROUND_TIME * 0.7) then
 			local bonus, buyer = queuedBonus()
@@ -507,9 +578,7 @@ local function playRound()
 		end
 		task.wait(1)
 	end
-	clockState = nil
-	roundClockActive.Value = false
-	send({ reason = "GameClock", A = false, B = "", C = "" })
+	weatherReport("Clearing", "THE STORM HAS PASSED.")
 	send({ reason = "PlayMusic", A = music, B = false })
 
 	aliveContestants()
@@ -529,6 +598,8 @@ local function playRound()
 	send({ reason = "RoundResults", A = true })
 	task.wait(RESULTS_TIME)
 	send({ reason = "RoundResults", A = false })
+	clockState = nil
+	send({ reason = "Weather", A = false })
 	for _, player in Players:GetPlayers() do
 		local survived = player:FindFirstChild("survived")
 		if survived then
