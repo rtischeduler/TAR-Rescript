@@ -1,6 +1,10 @@
 name: Publish Edited Scripts
 
 on:
+  # Publishes LIVE as soon as a script lands in EditedScripts on main
+  push:
+    branches: [main]
+    paths: ["EditedScripts/**/*.lua"]
   workflow_dispatch:
     inputs:
       dry_run:
@@ -36,6 +40,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
+          # latest branch head, so a queued run never publishes stale files
+          ref: ${{ github.ref_name }}
           sparse-checkout: |
             EditedScripts
             tools
@@ -147,7 +153,7 @@ jobs:
           ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
           PLACE_ID: ${{ steps.place.outputs.place_id }}
           UNIVERSE_ID: ${{ steps.place.outputs.universe_id }}
-          VERSION_TYPE: ${{ inputs.version_type }}
+          VERSION_TYPE: ${{ inputs.version_type || 'Published' }}
         run: |
           set -euo pipefail
           MAX_ATTEMPTS=10
